@@ -1,15 +1,12 @@
-import Head from 'next/head'
 import Layout from '../components/Layout'
+import Photo, { posterFor } from '../components/Photo'
+import Seo from '../components/Seo'
 import { GALLERY } from '../lib/content'
 
 export default function Gallery() {
   return (
     <>
-      <Head>
-        <title>Gallery · Chowby Didi Haus</title>
-        <meta name="description" content="A look at Chowby Didi Haus — canapés, fruit tablescapes and styled grazing tables." />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-      </Head>
+      <Seo title="Gallery · Chowby Didi Haus" description="A look at Chowby Didi Haus — canapés, fruit tablescapes and styled grazing tables." />
       <Layout>
         <div className="page">
           <div className="center">
@@ -22,9 +19,9 @@ export default function Gallery() {
           <div className="gallery section">
             {GALLERY.map((g, i) =>
               g.type === 'video' ? (
-                <video key={i} src={g.src} poster={g.poster} controls playsInline muted loop preload="metadata" />
+                <video key={i} src={g.src} poster={posterFor(g.poster)} aria-label={g.alt || 'Event video'} controls playsInline muted loop preload="none" />
               ) : (
-                <img key={i} src={g.src} alt={g.alt} loading="lazy" />
+                <Photo key={i} src={g.src} alt={g.alt} sizes="(min-width: 880px) 360px, 50vw" />
               )
             )}
           </div>

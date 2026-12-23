@@ -89,6 +89,7 @@ img, video { max-width: 100%; display: block; }
   gap: 4px; font-size: 10.5px; letter-spacing: 0.3px;
   color: var(--soft); padding: 8px 4px;
 }
+button.tabbar__item { background: none; border: 0; font-family: inherit; cursor: pointer; }
 .tabbar__item svg { width: 22px; height: 22px; }
 .tabbar__item.active { color: var(--crimson); }
 .tabbar__item.active .tabbar__dot { opacity: 1; }
@@ -254,18 +255,17 @@ img, video { max-width: 100%; display: block; }
 @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,0.45); } 70% { box-shadow: 0 0 0 14px rgba(37,211,102,0); } 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } }
 @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
 
-/* Scroll reveal — active only once .app has .reveal-on (added on mount) */
-.reveal-on .section { opacity: 0; transform: translateY(26px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); will-change: opacity, transform; }
-.reveal-on .section.in { opacity: 1; transform: none; }
+/* Scroll reveal — .wait is added only to sections still below the screen */
+.section.wait { opacity: 0; transform: translateY(26px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); will-change: opacity, transform; }
+.section.wait.in { opacity: 1; transform: none; }
 /* stagger children of a revealed grid */
-.reveal-on .section.in .tile,
-.reveal-on .section.in .chip { animation: fadeUp .6s both; }
-.reveal-on .section.in .tile:nth-child(2), .reveal-on .section.in .chip:nth-child(2) { animation-delay: .07s; }
-.reveal-on .section.in .tile:nth-child(3), .reveal-on .section.in .chip:nth-child(3) { animation-delay: .14s; }
-.reveal-on .section.in .tile:nth-child(4), .reveal-on .section.in .chip:nth-child(4) { animation-delay: .21s; }
+.section.wait.in .tile,
+.section.wait.in .chip { animation: fadeUp .6s both; }
+.section.wait.in .tile:nth-child(2), .section.wait.in .chip:nth-child(2) { animation-delay: .07s; }
+.section.wait.in .tile:nth-child(3), .section.wait.in .chip:nth-child(3) { animation-delay: .14s; }
+.section.wait.in .tile:nth-child(4), .section.wait.in .chip:nth-child(4) { animation-delay: .21s; }
 
 /* Hero entrance (plays on every page load / client nav) */
-.hero { animation: scaleIn .8s both; }
 .hero__overlay .eyebrow { animation: fadeUp .6s .15s both; }
 .hero__title { animation: fadeUp .7s .28s both; }
 .hero__sub { animation: fadeUp .7s .42s both; }
@@ -317,7 +317,7 @@ img, video { max-width: 100%; display: block; }
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal-on .section { opacity: 1 !important; transform: none !important; }
+  .section.wait { opacity: 1 !important; transform: none !important; }
 }
 
 /* ── Event styling picker (booking) ─────────────────────────────────────────── */
@@ -356,3 +356,53 @@ img, video { max-width: 100%; display: block; }
 
 .styler__summary { background: var(--cream); border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--ink); margin-top: 4px; }
 .styler__summary b { color: var(--crimson); }
+
+/* ── "More" menu (phones) ───────────────────────────────────────────────────── */
+.more {
+  position: fixed; left: 12px; right: 12px; bottom: calc(var(--tab-h) + 12px + env(safe-area-inset-bottom));
+  z-index: 59; background: var(--card); border-radius: 20px; box-shadow: var(--shadow-lg); padding: 8px;
+  visibility: hidden; opacity: 0; transform: translateY(12px); transition: opacity .18s, transform .18s, visibility .18s;
+}
+.more.open { visibility: visible; opacity: 1; transform: none; }
+.more a { display: block; padding: 12px 14px; border-radius: 14px; }
+.more a:active, .more a.active { background: var(--cream); }
+.more__label { display: block; font-family: var(--serif); font-size: 18px; }
+.more a.active .more__label { color: var(--crimson-dk); }
+.more__hint { display: block; font-size: 13px; color: var(--soft); margin-top: 2px; }
+.more__shade { position: fixed; inset: 0; z-index: 58; background: rgba(26, 26, 26, 0.35); }
+@media (min-width: 880px) { .more, .more__shade { display: none; } }
+
+/* ── Fold-away form sections ────────────────────────────────────────────────── */
+.extra { border: 1px solid var(--line); border-radius: 14px; margin: 4px 0 16px; }
+.extra summary {
+  display: flex; align-items: center; gap: 10px; padding: 15px 16px; cursor: pointer;
+  font-weight: 600; font-size: 15px; list-style: none;
+}
+.extra summary::-webkit-details-marker { display: none; }
+.extra summary span { margin-left: auto; font-weight: 400; font-size: 13px; color: var(--soft); white-space: nowrap; }
+.extra summary::after {
+  content: ''; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 2px;
+  border: solid var(--crimson-dk); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s;
+}
+.extra[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.extra__body { padding: 4px 16px 16px; }
+.extra--card { border-radius: var(--radius); margin: 0; }
+.extra--card summary, .extra--card .extra__body { padding-left: 20px; padding-right: 20px; }
+#pay, #join { scroll-margin-top: 90px; }
+
+/* ── Access and small screens ───────────────────────────────────────────────── */
+:focus-visible { outline: 3px solid var(--crimson-dk); outline-offset: 2px; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 100; background: #fff; padding: 10px 16px; border-radius: 10px; }
+.skip:focus { left: 12px; }
+.field input, .field select, .field textarea, .foot__nl input { font-size: 16px; } /* stops iPhone zooming in */
+.grid2 > * { min-width: 0; }
+.tile__img { height: auto; }
+.ceo__photo { height: auto; }
+.gallery picture { display: block; }
+.gallery img { height: auto; }
+@media (max-width: 879px) { .fab-wa--off { display: none; } }
+
+/* Keeps the footer sign-up from pushing pages wider than the phone screen */
+.foot__cols > *, .foot__nl input { min-width: 0; }
+@media (max-width: 879px) { .foot__cols > :first-child { grid-column: 1 / -1; } }
+.foot a { overflow-wrap: anywhere; }

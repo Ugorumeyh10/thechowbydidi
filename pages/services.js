@@ -1,16 +1,13 @@
-import Head from 'next/head'
 import Link from 'next/link'
 import Layout from '../components/Layout'
+import Photo, { posterFor } from '../components/Photo'
+import Seo from '../components/Seo'
 import { SERVICES, naira } from '../lib/content'
 
 export default function Services() {
   return (
     <>
-      <Head>
-        <title>Services · Chowby Didi Haus</title>
-        <meta name="description" content="Canapés & cocktail catering, private dining, event setup & tablescape, and celebration boxes by Chowby Didi Haus." />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-      </Head>
+      <Seo title="Services · Chowby Didi Haus" description="Canapés & cocktail catering, private dining, event setup & tablescape, and celebration boxes by Chowby Didi Haus." />
       <Layout>
         <div className="page">
           <div className="center">
@@ -24,7 +21,7 @@ export default function Services() {
           <section className="section">
             <div className="hero" style={{ borderRadius: 22 }}>
               <video className="hero__media" style={{ height: 'clamp(300px, 52vh, 460px)' }}
-                src="/media/video7.mp4" poster="/media/video7_poster.jpg" autoPlay muted loop playsInline preload="metadata" />
+                src="/media/video7.mp4" poster={posterFor('/media/video7_poster.jpg')} aria-label="Styled tablescape" autoPlay muted loop playsInline preload="metadata" />
               <div className="hero__overlay">
                 <div className="eyebrow">Tablescape Styling</div>
                 <h2 className="hero__title" style={{ fontSize: 'clamp(26px, 6vw, 42px)' }}>Styled to hit different</h2>
@@ -36,7 +33,7 @@ export default function Services() {
           <section className="tiles section">
             {SERVICES.map((s) => (
               <div key={s.name} className="card tile">
-                <img className="tile__img" src={s.img} alt={s.name} loading="lazy" />
+                <Photo className="tile__img" src={s.img} alt={s.name} sizes="(min-width: 880px) 360px, 100vw" />
                 <div className="tile__body">
                   <h3 className="tile__title">{s.name}</h3>
                   <div className="tile__price">From {naira(s.from)}</div>

@@ -1,24 +1,12 @@
-import Head from 'next/head'
 import Link from 'next/link'
-import { useState, useRef, useEffect } from 'react'
 import Layout from '../components/Layout'
+import Photo from '../components/Photo'
+import Seo from '../components/Seo'
 
 export default function About() {
-  const [imgOk, setImgOk] = useState(true)
-  const imgRef = useRef(null)
-  // Catch the case where the image already 404'd during SSR before React
-  // attached onError (naturalWidth === 0 means it failed to load).
-  useEffect(() => {
-    const el = imgRef.current
-    if (el && el.complete && el.naturalWidth === 0) setImgOk(false)
-  }, [])
   return (
     <>
-      <Head>
-        <title>About · Chowby Didi Haus</title>
-        <meta name="description" content="Meet Blessing Christopher David — founder & executive chef of Chowby Didi Haus, known as the Picasso of the kitchen." />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-      </Head>
+      <Seo title="About · Chowby Didi Haus" description="Meet Blessing Christopher David — founder & executive chef of Chowby Didi Haus, known as the Picasso of the kitchen." />
       <Layout>
         <div className="page page--narrow">
           <div className="center">
@@ -28,9 +16,7 @@ export default function About() {
           </div>
 
           <section className="ceo section">
-            {imgOk
-              ? <img ref={imgRef} className="ceo__photo" src="/media/ceo.jpg" alt="Blessing Christopher David, Founder & Executive Chef" onError={() => setImgOk(false)} onLoad={(e) => { if (e.currentTarget.naturalWidth === 0) setImgOk(false) }} />
-              : <div className="ceo__mono"><span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}><span>BCD</span><span style={{ fontSize: 13, fontStyle: 'normal', letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>Chef Blessing</span></span></div>}
+            <Photo priority className="ceo__photo" src="/media/ceo.jpg" alt="Blessing Christopher David, Founder & Executive Chef" sizes="(min-width: 760px) 340px, 100vw" />
             <div>
               <div className="eyebrow">Founder & Executive Chef</div>
               <h2 className="h2" style={{ marginTop: 6 }}>Blessing Christopher David</h2>

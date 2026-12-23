@@ -2,9 +2,7 @@
 
 import { saveSubscriber } from '../../lib/db'
 import { notifyTeam } from '../../lib/notify'
-import { getClientIp, rateLimited, isBot } from '../../lib/security'
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+import { getClientIp, rateLimited, isBot, cleanEmail, cleanLine } from '../../lib/security'
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -18,14 +16,15 @@ export default async function handler(req, res) {
     return res.status(429).json({ error: 'Too many requests. Please try again shortly.' })
   }
 
-  const { email, source } = req.body
-  if (!email || !EMAIL_RE.test(email)) {
+  const email = cleanEmail(req.body?.email)
+  const source = cleanLine(req.body?.source, 40)
+  if (!email) {
     return res.status(400).json({ error: 'A valid email is required' })
   }
 
   try {
     await saveSubscriber(email, source || 'website')
-    notifyTeam(`📨 New newsletter subscriber: ${email}`)
+    await notifyTeam(`📨 New newsletter subscriber: ${email}`)
     return res.status(200).json({ success: true, message: 'Subscribed. Welcome to the Haus.' })
   } catch (error) {
     console.error('Newsletter error:', error)

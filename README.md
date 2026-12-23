@@ -65,3 +65,9 @@ Admin (bearer token):
 - `GET /api/admin/export?type=enquiries|receipts|subscribers` — CSV download
 
 All public forms have honeypot + per-IP rate limiting.
+
+## Checks and media
+
+- `npm test` runs the security checks (admin login, uploads, emails, CSV export).
+- `lib/media.json` lists the lighter WebP copies in `public/media`. A new photo works without an entry; the JPG is used as it is.
+- Visitor counts: turn on Web Analytics for the Vercel project, then set `NEXT_PUBLIC_VERCEL_ANALYTICS=1` and redeploy.

@@ -5,6 +5,7 @@
 
 import { getReceipts, getReceipt, updateReceiptStatus, usingPostgres } from '../../../lib/db'
 import { requireAdmin } from '../../../lib/adminAuth'
+import { detectFileType, safeFileName } from '../../../lib/security'
 
 export default async function handler(req, res) {
   if (!requireAdmin(req, res)) return
@@ -33,11 +34,12 @@ export default async function handler(req, res) {
       const r = await getReceipt(req.query.id)
       if (!r) return res.status(404).json({ error: 'Receipt not found' })
       const fileData = r.file_data ?? r.fileData
-      const fileType = r.file_type ?? r.fileType ?? 'application/octet-stream'
-      const fileName = r.file_name ?? r.fileName ?? 'receipt'
+      // Older rows may hold any name, so rebuild both from the file itself.
+      const fileType = detectFileType(fileData) || 'application/octet-stream'
+      const fileName = safeFileName(r.file_name ?? r.fileName, fileType, 'receipt')
       const buffer = Buffer.from(fileData, 'base64')
       res.setHeader('Content-Type', fileType)
-      res.setHeader('Content-Disposition', `inline; filename="${fileName}"`)
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`)
       return res.status(200).send(buffer)
     }
 

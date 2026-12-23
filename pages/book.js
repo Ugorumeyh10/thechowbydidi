@@ -1,6 +1,6 @@
-import Head from 'next/head'
 import { useRouter } from 'next/router'
 import Layout from '../components/Layout'
+import Seo from '../components/Seo'
 import BookingForm from '../components/BookingForm'
 import ReceiptForm from '../components/ReceiptForm'
 import { SERVICE_OPTIONS } from '../lib/content'
@@ -12,11 +12,7 @@ export default function Book() {
 
   return (
     <>
-      <Head>
-        <title>Book · Chowby Didi Haus</title>
-        <meta name="description" content="Book Chowby Didi Haus — tell us about your event and pay your deposit by bank transfer." />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-      </Head>
+      <Seo title="Book · Chowby Didi Haus" description="Book Chowby Didi Haus — tell us about your event and pay your deposit by bank transfer." />
       <Layout>
         <div className="page page--narrow">
           <div className="center">

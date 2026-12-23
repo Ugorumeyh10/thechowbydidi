@@ -1,15 +1,11 @@
-import Head from 'next/head'
 import Layout, { waLink } from '../components/Layout'
+import Seo from '../components/Seo'
 import { COURSES } from '../lib/content'
 
 export default function Academy() {
   return (
     <>
-      <Head>
-        <title>Academy · Chowby Didi Haus</title>
-        <meta name="description" content="Didi Academy — masterclasses in canapés, event styling, gourmet cooking and catering business." />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-      </Head>
+      <Seo title="Academy · Chowby Didi Haus" description="Didi Academy — masterclasses in canapés, event styling, gourmet cooking and catering business." />
       <Layout>
         <div className="page page--narrow">
           <div className="center">

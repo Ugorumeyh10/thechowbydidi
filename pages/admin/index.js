@@ -27,7 +27,8 @@ export default function Admin() {
   const [page, setPage] = useState(0)
 
   useEffect(() => {
-    const saved = typeof window !== 'undefined' && localStorage.getItem('cdh_admin_token')
+    localStorage.removeItem('cdh_admin_token') // older versions kept it forever
+    const saved = sessionStorage.getItem('cdh_admin_token')
     if (saved) { setToken(saved); setAuthed(true) }
   }, [])
 
@@ -41,6 +42,8 @@ export default function Admin() {
         fetch('/api/admin/subscribers', { headers }),
       ])
       if ([eRes, rRes, sRes].some((r) => r.status === 401)) throw new Error('Invalid token')
+      const bad = [eRes, rRes, sRes].find((r) => !r.ok)
+      if (bad) throw new Error((await bad.json()).error || 'Failed to load')
       const eJson = await eRes.json()
       const rJson = await rRes.json()
       const sJson = await sRes.json()
@@ -49,10 +52,10 @@ export default function Admin() {
       setSubscribers(sJson.subscribers || [])
       setStore(eJson.store || '')
       setAuthed(true)
-      localStorage.setItem('cdh_admin_token', tk)
+      sessionStorage.setItem('cdh_admin_token', tk)
     } catch (err) {
       setError(err.message || 'Failed to load'); setAuthed(false)
-      localStorage.removeItem('cdh_admin_token')
+      sessionStorage.removeItem('cdh_admin_token')
     } finally { setLoading(false) }
   }, [])
 
@@ -64,7 +67,7 @@ export default function Admin() {
   useEffect(() => { setPage(0) }, [tab, query, statusFilter])
 
   const logout = () => {
-    localStorage.removeItem('cdh_admin_token')
+    sessionStorage.removeItem('cdh_admin_token')
     setToken(''); setAuthed(false); setEnquiries([]); setReceipts([]); setSubscribers([])
   }
 
@@ -111,7 +114,21 @@ export default function Admin() {
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const pageRows = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE)
 
-  const exportUrl = (type) => `/api/admin/export?type=${type}&token=${encodeURIComponent(token)}`
+  // Files are fetched with the token in a header, never in the link itself.
+  const download = async (url, fallbackName) => {
+    setError('')
+    try {
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      if (!res.ok) throw new Error('Download failed')
+      const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || fallbackName
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(await res.blob())
+      a.download = name
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
+    } catch (err) { setError(err.message) }
+  }
+  const downloadReceipt = (id) => download(`/api/admin/receipts?id=${encodeURIComponent(id)}`, 'receipt')
 
   // ── Login screen ────────────────────────────────────────────────────────────
   if (!authed) {
@@ -120,7 +137,7 @@ export default function Admin() {
         <div style={{ maxWidth: 380, margin: '12vh auto', textAlign: 'center' }}>
           <h1 style={{ fontStyle: 'italic', color: RED, marginBottom: 6 }}>Chowby Didi Haus</h1>
           <p style={{ letterSpacing: 3, textTransform: 'uppercase', fontSize: 11, color: 'rgba(226,75,74,0.6)', marginBottom: 32 }}>Admin Dashboard</p>
-          <input type="password" placeholder="Admin token" value={token}
+          <input type="password" placeholder="Admin token" aria-label="Admin token" autoComplete="current-password" value={token}
             onChange={(e) => setToken(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && load(token)} style={inputStyle} />
           <button onClick={() => load(token)} style={btnStyle} disabled={loading || !token}>
@@ -166,7 +183,7 @@ export default function Admin() {
             ))}
           </select>
         )}
-        <a href={exportUrl(tab)} style={{ ...ghostBtn, textDecoration: 'none' }}>Export CSV</a>
+        <button onClick={() => download(`/api/admin/export?type=${tab}`, `${tab}.csv`)} style={ghostBtn}>Export CSV</button>
         <span style={{ color: 'rgba(26,26,26,0.5)', fontSize: 13 }}>{filtered.length} result{filtered.length === 1 ? '' : 's'}</span>
       </div>
 
@@ -193,10 +210,9 @@ export default function Admin() {
                   <Td>{e.budget || '—'}</Td>
                   <Td>{linked.length
                     ? linked.map((r) => (
-                        <a key={r.id} href={`/api/admin/receipts?id=${encodeURIComponent(r.id)}&token=${encodeURIComponent(token)}`}
-                          target="_blank" rel="noreferrer" style={{ color: RED, display: 'block' }}>
+                        <button key={r.id} onClick={() => downloadReceipt(r.id)} style={{ ...linkBtn, display: 'block' }}>
                           {r.amount || 'receipt'} <Badge status={r.status} />
-                        </a>))
+                        </button>))
                     : <span style={{ color: '#b0a99e' }}>none</span>}
                   </Td>
                   <Td><Badge status={e.status} /></Td>
@@ -224,10 +240,9 @@ export default function Admin() {
                 <Td>{r.reference || '—'}</Td>
                 <Td>{r.amount || '—'}</Td>
                 <Td>
-                  <a href={`/api/admin/receipts?id=${encodeURIComponent(r.id)}&token=${encodeURIComponent(token)}`}
-                    target="_blank" rel="noreferrer" style={{ color: RED }}>
+                  <button onClick={() => downloadReceipt(r.id)} style={linkBtn}>
                     {r.file_name || r.fileName || 'view'}
-                  </a>
+                  </button>
                 </Td>
                 <Td><Badge status={r.status} /></Td>
                 <Td><Actions current={r.status} options={['verified', 'rejected', 'pending']}
@@ -320,4 +335,5 @@ const rowStyle = { borderBottom: '1px solid #f0ece6' }
 const inputStyle = { width: '100%', padding: '12px 14px', fontSize: 14, fontFamily: 'Georgia, serif', border: '1px solid #d8d2c8', borderRadius: 8, marginBottom: 14, background: '#fff', color: INK, boxSizing: 'border-box' }
 const btnStyle = { width: '100%', padding: '14px 16px', fontSize: 14, letterSpacing: 1, textTransform: 'uppercase', background: RED, color: '#fff', border: 'none', borderRadius: 8, cursor: 'pointer' }
 const ghostBtn = { padding: '10px 16px', fontSize: 13, letterSpacing: 0.5, fontFamily: 'Georgia, serif', background: 'transparent', color: INK, border: '1px solid #d8d2c8', borderRadius: 8, cursor: 'pointer' }
+const linkBtn = { background: 'none', border: 0, padding: 0, font: 'inherit', textAlign: 'left', color: RED, textDecoration: 'underline', cursor: 'pointer' }
 const miniBtn = { padding: '4px 9px', fontSize: 11, fontFamily: 'Georgia, serif', background: 'transparent', border: '1px solid #ccc', borderRadius: 6, cursor: 'pointer', textTransform: 'capitalize' }

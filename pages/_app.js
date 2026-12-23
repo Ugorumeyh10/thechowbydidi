@@ -1,25 +1,22 @@
 import '../styles/app.css'
-import Head from 'next/head'
 import Script from 'next/script'
+import { Analytics } from '@vercel/analytics/next'
+import { useRouter } from 'next/router'
 
 export default function App({ Component, pageProps }) {
+  const { pathname } = useRouter()
   // Privacy-friendly analytics — only loads if NEXT_PUBLIC_PLAUSIBLE_DOMAIN is set.
-  // Free at https://plausible.io (or self-host). No cookies, GDPR-friendly.
   const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN
+  // Vercel visitor counts: no cookies. Set NEXT_PUBLIC_VERCEL_ANALYTICS=1 after
+  // turning on Web Analytics for the project. The admin area is never counted.
+  const vercel = process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === '1' && !pathname.startsWith('/admin')
   return (
     <>
-      <Head>
-        <link rel="canonical" href={process.env.NEXT_PUBLIC_SITE_URL || 'https://chowbydidihaus.com'} />
-      </Head>
-      {plausibleDomain && (
-        <Script
-          defer
-          data-domain={plausibleDomain}
-          src="https://plausible.io/js/script.js"
-          strategy="afterInteractive"
-        />
+      {plausibleDomain && !pathname.startsWith('/admin') && (
+        <Script data-domain={plausibleDomain} src="https://plausible.io/js/script.js" strategy="afterInteractive" />
       )}
       <Component {...pageProps} />
+      {vercel && <Analytics />}
     </>
   )
 }

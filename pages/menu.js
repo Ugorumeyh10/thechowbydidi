@@ -1,16 +1,13 @@
-import Head from 'next/head'
 import Link from 'next/link'
 import Layout from '../components/Layout'
+import Photo from '../components/Photo'
+import Seo from '../components/Seo'
 import { MENU } from '../lib/content'
 
 export default function Menu() {
   return (
     <>
-      <Head>
-        <title>Menu · Chowby Didi Haus</title>
-        <meta name="description" content="Signature canapés, grazing tables, fruit tablescapes and private dining menus from Chowby Didi Haus." />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-      </Head>
+      <Seo title="Menu · Chowby Didi Haus" description="Signature canapés, grazing tables, fruit tablescapes and private dining menus from Chowby Didi Haus." />
       <Layout>
         <div className="page page--narrow">
           <div className="center">
@@ -21,7 +18,7 @@ export default function Menu() {
           </div>
 
           <div className="card section" style={{ overflow: 'hidden' }}>
-            <img src="/media/img1.jpg" alt="Signature canapés" style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover' }} loading="lazy" />
+            <Photo priority src="/media/img1.jpg" alt="Signature canapés" sizes="(min-width: 760px) 724px, 100vw" style={{ width: '100%', height: 'auto', aspectRatio: '16/9', objectFit: 'cover' }} />
             <div style={{ padding: '6px 18px 18px' }}>
               <div className="menu-list">
                 {MENU.map((m) => (

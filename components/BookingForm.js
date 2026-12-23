@@ -1,13 +1,10 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { SERVICE_OPTIONS, SERVICE_FROM, naira, COLOR_THEMES, FLOWERS, ACCESSORIES, LIGHTING, VENUES, PRESETS } from '../lib/content'
 import { waLink } from './Layout'
+import { prepareUpload } from '../lib/upload'
 
 const BUDGETS = ['Under ₦100,000', '₦100,000 – ₦300,000', '₦300,000 – ₦600,000', '₦600,000 – ₦1,000,000', '₦1,000,000+']
 const EMPTY_STYLE = { theme: '', venue: [], flowers: [], accessories: [], lighting: [] }
-
-const toBase64 = (file) => new Promise((res, rej) => {
-  const r = new FileReader(); r.onload = () => res(String(r.result).split(',').pop()); r.onerror = rej; r.readAsDataURL(file)
-})
 
 export default function BookingForm({ initialService = '', initialType = 'enquiry' }) {
   const [f, setF] = useState({
@@ -18,7 +15,19 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
   const [inspiration, setInspiration] = useState(null) // File
   const [status, setStatus] = useState({ state: 'idle', msg: '' })
   const [sent, setSent] = useState(null) // { id, wa } after a successful booking
-  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }))
+  // Next fills in ?service=… after the first render, so pick it up when it arrives.
+  useEffect(() => { if (initialService) setF((s) => ({ ...s, service: initialService })) }, [initialService])
+  useEffect(() => { setF((s) => ({ ...s, type: initialType })) }, [initialType])
+  // Set in the browser, so a page built weeks ago never blocks the wrong dates.
+  const [today, setToday] = useState('')
+  useEffect(() => {
+    const d = new Date()
+    setToday(new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10))
+  }, [])
+  const set = (k) => (e) => {
+    setF((s) => ({ ...s, [k]: e.target.value }))
+    setStatus((s) => (s.state === 'err' ? { state: 'idle', msg: '' } : s))
+  }
 
   // toggle a value in one of the multi-select style arrays
   const toggle = (group, val) => setStyle((s) => ({
@@ -59,26 +68,32 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
     `• Service: ${d.service}\n• Date: ${d.date || '—'}\n• Guests: ${d.guests || '—'}\n` +
     `• Budget: ${d.budget || '—'}\n• Notes: ${d.notes || '—'}`
 
-  const submit = async () => {
+  const submit = async (ev) => {
+    ev.preventDefault()
+    if (status.state === 'loading') return
     if (!f.name || !f.phone || !f.service) {
       setStatus({ state: 'err', msg: 'Please fill in Name, Phone & Service.' }); return
-    }
-    if (inspiration && inspiration.size > 6 * 1024 * 1024) {
-      setStatus({ state: 'err', msg: 'Inspiration photo is too large (max 6MB).' }); return
     }
     setStatus({ state: 'loading', msg: 'Sending…' })
     const payload = { ...f, notes: composedNotes() }
     const snapshot = { ...payload }
     try {
       if (inspiration) {
-        payload.inspirationData = await toBase64(inspiration)
-        payload.inspirationName = inspiration.name
-        payload.inspirationType = inspiration.type
+        let photo
+        try { photo = await prepareUpload(inspiration) } catch (err) {
+          setStatus({ state: 'err', msg: err.message }); return
+        }
+        payload.inspirationData = photo.data
+        payload.inspirationName = photo.name
       }
       const res = await fetch('/api/enquiry', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
       })
-      const j = await res.json()
+      const j = await res.json().catch(() => ({}))
+      if (res.status === 400 || res.status === 413) {
+        // Something the visitor can correct: keep the form as it is.
+        setStatus({ state: 'err', msg: j.error || 'Please check your details.' }); return
+      }
       if (!res.ok) throw new Error(j.error || 'Failed')
       const wa = waLink(buildWaMsg(snapshot, j.id))
       setSent({ id: j.id, wa })
@@ -97,36 +112,39 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
   const waMessage = buildWaMsg({ ...f, notes: composedNotes() })
 
   return (
-    <div className="card" style={{ padding: 20 }}>
+    <form className="card" style={{ padding: 20 }} onSubmit={submit} noValidate>
       <div className="grid2">
-        <div className="field"><label>Your Name</label><input value={f.name} onChange={set('name')} placeholder="Full name" /></div>
-        <div className="field"><label>Phone / WhatsApp</label><input value={f.phone} onChange={set('phone')} placeholder="+234…" /></div>
+        <div className="field"><label htmlFor="b-name">Your name</label><input id="b-name" autoComplete="name" required value={f.name} onChange={set('name')} placeholder="Full name" /></div>
+        <div className="field"><label htmlFor="b-phone">Phone / WhatsApp</label><input id="b-phone" type="tel" autoComplete="tel" required value={f.phone} onChange={set('phone')} placeholder="+234…" /></div>
       </div>
-      <div className="field"><label>Email</label><input type="email" value={f.email} onChange={set('email')} placeholder="you@email.com — for your confirmation" /></div>
       <div className="field">
-        <label>Service</label>
-        <select value={f.service} onChange={set('service')}>
+        <label htmlFor="b-service">Service</label>
+        <select id="b-service" required value={f.service} onChange={set('service')}>
           <option value="">Select a service…</option>
           {SERVICE_OPTIONS.map((s) => <option key={s}>{s}</option>)}
         </select>
       </div>
       <div className="grid2">
-        <div className="field"><label>Event Date</label><input type="date" value={f.date} onChange={set('date')} /></div>
-        <div className="field"><label>Guest Count</label><input value={f.guests} onChange={set('guests')} placeholder="Approx. guests" /></div>
+        <div className="field"><label htmlFor="b-date">Event date</label><input id="b-date" type="date" min={today || undefined} value={f.date} onChange={set('date')} /></div>
+        <div className="field"><label htmlFor="b-guests">Guests</label><input id="b-guests" inputMode="numeric" value={f.guests} onChange={set('guests')} placeholder="Approx. number" /></div>
       </div>
+      <div className="field"><label htmlFor="b-email">Email (optional)</label><input id="b-email" type="email" autoComplete="email" value={f.email} onChange={set('email')} placeholder="For your confirmation" /></div>
+
+      <details className="extra">
+        <summary>Add budget, notes and styling <span>Optional</span></summary>
+        <div className="extra__body">
       <div className="field">
-        <label>Budget Range</label>
-        <select value={f.budget} onChange={set('budget')}>
+        <label htmlFor="b-budget">Budget range</label>
+        <select id="b-budget" value={f.budget} onChange={set('budget')}>
           <option value="">Select range…</option>
           {BUDGETS.map((b) => <option key={b}>{b}</option>)}
         </select>
       </div>
-      <div className="field"><label>Additional Details</label><textarea rows={3} value={f.notes} onChange={set('notes')} placeholder="Theme, vision, anything special…" /></div>
+      <div className="field"><label htmlFor="b-notes">Additional details</label><textarea id="b-notes" rows={3} value={f.notes} onChange={set('notes')} placeholder="Theme, vision, anything special…" /></div>
 
       {/* ── Style your event (interactive) ── */}
       <div className="styler">
         <div style={{ margin: '4px 0 14px' }}>
-          <div className="eyebrow">Optional</div>
           <div className="app-serif" style={{ fontSize: 20 }}>Style Your Event</div>
           <p className="note" style={{ marginTop: 4 }}>Pick a vibe and we’ll bring it to life — or leave it to Chef Blessing.</p>
         </div>
@@ -144,7 +162,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
           <div className="styler__label"><span className="dot" /> Setting</div>
           <div className="pills">
             {VENUES.map((v) => (
-              <button type="button" key={v} className={`pill ${style.venue.includes(v) ? 'on' : ''}`} onClick={() => toggle('venue', v)}>{v}</button>
+              <button type="button" key={v} className={`pill ${style.venue.includes(v) ? 'on' : ''}`} aria-pressed={style.venue.includes(v)} onClick={() => toggle('venue', v)}>{v}</button>
             ))}
           </div>
         </div>
@@ -153,7 +171,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
           <div className="styler__label"><span className="dot" /> Colour Theme</div>
           <div className="swatches">
             {COLOR_THEMES.map((t) => (
-              <button type="button" key={t.name} className={`swatch ${style.theme === t.name ? 'on' : ''}`} onClick={() => pickTheme(t.name)}>
+              <button type="button" key={t.name} className={`swatch ${style.theme === t.name ? 'on' : ''}`} aria-pressed={style.theme === t.name} onClick={() => pickTheme(t.name)}>
                 <span className="swatch__check">✓</span>
                 <span className="swatch__colors">{t.colors.map((c, i) => <span key={i} style={{ background: c }} />)}</span>
                 <span className="swatch__name">{t.name}</span>
@@ -166,7 +184,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
           <div className="styler__label"><span className="dot" /> Flowers</div>
           <div className="pills">
             {FLOWERS.map((v) => (
-              <button type="button" key={v} className={`pill ${style.flowers.includes(v) ? 'on' : ''}`} onClick={() => toggle('flowers', v)}>{v}</button>
+              <button type="button" key={v} className={`pill ${style.flowers.includes(v) ? 'on' : ''}`} aria-pressed={style.flowers.includes(v)} onClick={() => toggle('flowers', v)}>{v}</button>
             ))}
           </div>
         </div>
@@ -175,7 +193,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
           <div className="styler__label"><span className="dot" /> Decor & Accessories</div>
           <div className="pills">
             {ACCESSORIES.map((v) => (
-              <button type="button" key={v} className={`pill ${style.accessories.includes(v) ? 'on' : ''}`} onClick={() => toggle('accessories', v)}>{v}</button>
+              <button type="button" key={v} className={`pill ${style.accessories.includes(v) ? 'on' : ''}`} aria-pressed={style.accessories.includes(v)} onClick={() => toggle('accessories', v)}>{v}</button>
             ))}
           </div>
         </div>
@@ -184,14 +202,14 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
           <div className="styler__label"><span className="dot" /> Lighting</div>
           <div className="pills">
             {LIGHTING.map((v) => (
-              <button type="button" key={v} className={`pill ${style.lighting.includes(v) ? 'on' : ''}`} onClick={() => toggle('lighting', v)}>{v}</button>
+              <button type="button" key={v} className={`pill ${style.lighting.includes(v) ? 'on' : ''}`} aria-pressed={style.lighting.includes(v)} onClick={() => toggle('lighting', v)}>{v}</button>
             ))}
           </div>
         </div>
 
         <div className="styler__group">
           <div className="styler__label"><span className="dot" /> Inspiration Photo</div>
-          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setInspiration(e.target.files?.[0] || null)} />
+          <input type="file" aria-label="Inspiration photo" accept="image/png,image/jpeg,image/webp" onChange={(e) => setInspiration(e.target.files?.[0] || null)} />
           {inspiration && <p className="note" style={{ marginTop: 6 }}>📎 {inspiration.name} — we’ll style around it.</p>}
         </div>
 
@@ -199,8 +217,10 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
           <div className="styler__summary"><b>Your styling:</b> {styleSummary()}</div>
         )}
       </div>
+        </div>
+      </details>
 
-      <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden value={f.company} onChange={set('company')} />
+      <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.company} onChange={set('company')} />
 
       {deposit && (
         <div style={{ background: 'var(--cream)', border: '1px dashed var(--line)', borderRadius: 12, padding: 14, marginBottom: 14, fontSize: 14 }}>
@@ -219,18 +239,18 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
                      : 'Send your details straight to us on WhatsApp so we don’t miss your booking.'}
           </p>
           <a className="btn btn--wa" href={sent.wa} target="_blank" rel="noopener">📲 Send my booking on WhatsApp</a>
-          <button className="btn btn--ghost" style={{ marginTop: 10 }} onClick={() => { setSent(null); setStatus({ state: 'idle', msg: '' }) }}>Make another booking</button>
+          <button type="button" className="btn btn--ghost" style={{ marginTop: 10 }} onClick={() => { setSent(null); setStatus({ state: 'idle', msg: '' }) }}>Make another booking</button>
         </div>
       ) : (
         <>
-          <button className="btn" onClick={submit} disabled={status.state === 'loading'}>
+          <button type="submit" className="btn" disabled={status.state === 'loading'}>
             {status.state === 'loading' ? 'Sending…' : 'Send Enquiry — Secure Your Date'}
           </button>
           <a className="btn btn--wa" style={{ marginTop: 10 }} href={waLink(waMessage)} target="_blank" rel="noopener">Or continue on WhatsApp →</a>
-          {status.msg && <p className={`note ${status.state === 'err' ? 'msg-err' : ''}`}>{status.msg}</p>}
+          <p role="status" className={`note ${status.state === 'err' ? 'msg-err' : ''}`}>{status.msg}</p>
           <p className="note">Confirmation within 24 hours · Deposit required to hold date · All deposits non-refundable</p>
         </>
       )}
-    </div>
+    </form>
   )
 }

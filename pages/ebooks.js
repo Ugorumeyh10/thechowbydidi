@@ -1,6 +1,7 @@
-import Head from 'next/head'
 import Link from 'next/link'
 import Layout, { waLink } from '../components/Layout'
+import Photo from '../components/Photo'
+import Seo from '../components/Seo'
 
 const PRICE = '$70'
 const BOOK = {
@@ -22,12 +23,7 @@ const ORDER_MSG = `Hi Chowby Didi Haus! I'd like to buy the culinary e-book "${B
 export default function Ebooks() {
   return (
     <>
-      <Head>
-        <title>Culinary E-Books · Chowby Didi Haus</title>
-        <meta name="description" content="Chowby Didi Haus culinary e-books — learn the secrets behind smoky party jollof and more. From $70." />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <meta property="og:image" content="/media/ebook_cover.jpg" />
-      </Head>
+      <Seo title="Culinary E-Books · Chowby Didi Haus" description="Chowby Didi Haus culinary e-books — learn the secrets behind smoky party jollof and more. From $70." image="/media/ebook_cover.jpg" imageAlt="E-book cover: What You Never Knew About Jollof Rice" imageSize={[933, 1400]} />
       <Layout>
         <div className="page">
           <div className="center">
@@ -45,7 +41,7 @@ export default function Ebooks() {
             <div className="card" style={{ display: 'grid', gridTemplateColumns: '1fr', overflow: 'hidden' }}>
               <div className="ebook-grid">
                 <div style={{ background: 'var(--cream)', padding: 22, display: 'flex', justifyContent: 'center' }}>
-                  <img src={BOOK.cover} alt={BOOK.title} style={{ width: '100%', maxWidth: 320, borderRadius: 10, boxShadow: 'var(--shadow-lg)' }} />
+                  <Photo priority src={BOOK.cover} alt={`Cover: ${BOOK.title}`} sizes="320px" style={{ width: '100%', height: 'auto', maxWidth: 320, borderRadius: 10, boxShadow: 'var(--shadow-lg)' }} />
                 </div>
                 <div style={{ padding: '24px 22px' }}>
                   <div className="eyebrow">New Release · E-Book (PDF)</div>
@@ -85,7 +81,7 @@ export default function Ebooks() {
               Canapés, grazing tables, party classics and more — straight from Chef Blessing’s kitchen.
               Join the list to hear first.
             </p>
-            <Link href="/book" className="btn btn--auto">Get in Touch</Link>
+            <a href="#join" className="btn btn--auto">Join the list</a>
           </section>
         </div>
 
