@@ -14,21 +14,21 @@ export default function Book() {
     <>
       <Seo title="Book · Chowby Didi Haus" description="Book Chowby Didi Haus — tell us about your event and pay your deposit by bank transfer." />
       <Layout>
-        <div className="page page--narrow">
-          <div className="center">
-            <div className="eyebrow">Secure Your Date</div>
-            <h1 className="h1">Book an Experience</h1>
-            <div className="rule" style={{ margin: '0 auto 8px' }} />
-            <p className="lead">Tell us about your event — we’ll confirm availability within 24 hours.</p>
+        <div className="booking">
+          <div className="wrap booking__in">
+            <div className="head">
+              <h1 className="h1">Book your event</h1>
+              <ol className="steps">
+                <li>Tell us about your event.</li>
+                <li>We reply within 24 hours with a quote and confirm we’re free.</li>
+                <li>Pay a 50% deposit to hold your date.</li>
+              </ol>
+            </div>
+            <div className="booking__forms">
+              <BookingForm initialService={service} initialType={type} />
+              <div id="pay"><ReceiptForm /></div>
+            </div>
           </div>
-
-          <section className="section">
-            <BookingForm initialService={service} initialType={type} />
-          </section>
-
-          <section className="section" id="pay">
-            <ReceiptForm />
-          </section>
         </div>
       </Layout>
     </>

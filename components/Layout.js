@@ -51,36 +51,19 @@ export default function Layout({ children }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [moreOpen])
 
-  // Reveal-on-scroll. Only sections still below the screen are hidden, so the
-  // first view shows at once and nothing stays hidden if scripts fail.
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) return
-    const els = Array.from(document.querySelectorAll('.section'))
-      .filter((el) => el.getBoundingClientRect().top > window.innerHeight)
-    els.forEach((el) => el.classList.add('wait'))
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
-      })
-    }, { rootMargin: '0px 0px -6% 0px' })
-    els.forEach((el) => io.observe(el))
-    return () => { io.disconnect(); els.forEach((el) => el.classList.remove('wait', 'in')) }
-  }, [pathname])
-
   return (
     <div className="app">
       <a className="skip" href="#main">Skip to content</a>
-      <header className="appbar">
-        <Link href="/" className="appbar__brand">
-          <span className="appbar__logo">Chowby Didi Haus</span>
-          <span className="appbar__tag">Made to Hit Different</span>
-        </Link>
-        <nav className="appbar__links" aria-label="Main">
-          {NAV.map(([href, label]) => (
-            <Link key={href} href={href} className={isActive(href) ? 'active' : ''}>{label}</Link>
-          ))}
-        </nav>
-        <Link href="/book" className="appbar__cta">Book</Link>
+      <header className={`appbar ${pathname === '/' || pathname === '/ebooks' ? 'appbar--pool' : ''}`}>
+        <div className="wrap appbar__in">
+          <Link href="/" className="appbar__logo">Chowby Didi Haus</Link>
+          <nav className="appbar__links" aria-label="Main">
+            {NAV.filter(([href]) => href !== '/' && href !== '/book').map(([href, label]) => (
+              <Link key={href} href={href} className={isActive(href) ? 'active' : ''}>{label}</Link>
+            ))}
+          </nav>
+          <Link href="/book" className="btn btn--auto btn--small">Book</Link>
+        </div>
       </header>
 
       <main id="main">{children}</main>
@@ -140,35 +123,33 @@ function Footer({ pathname }) {
   }
   return (
     <footer className="foot">
-      <div className="foot__in">
+      <div className="wrap">
         <div className="foot__cols">
           <div>
             <div className="foot__logo">Chowby Didi Haus</div>
-            <p style={{ maxWidth: 360, marginTop: 10 }}>
-              Elevated food experiences through luxury canapés, curated dining, and refined
-              hospitality — rooted in Lagos, built for the world.
-            </p>
+            <p style={{ maxWidth: '24em', margin: '14px 0 28px' }}>Canapés, private dining and styled event tables. Cooked in Lagos.</p>
+            <label className="foot__t" htmlFor="join-email">Hear about new e-books and classes</label>
             <form className="foot__nl" id="join" onSubmit={subscribe} noValidate>
-              <input type="email" aria-label="Email address for news" autoComplete="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input id="join-email" type="email" autoComplete="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
               <input className="hp" tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} aria-hidden="true" />
               <button type="submit">Join</button>
             </form>
-            <p role="status" style={{ fontSize: 13, margin: '8px 0 0', color: 'rgba(255,255,255,0.8)' }}>{msg}</p>
+            <p role="status" style={{ fontSize: 15, margin: '8px 0 0', color: '#fff' }}>{msg}</p>
           </div>
           <div>
-            <div style={{ fontWeight: 600, color: '#fff', marginBottom: 10 }}>Explore</div>
+            <div className="foot__t">Explore</div>
             {NAV.slice(1).map(([href, label]) => (
-              <div key={href} style={{ marginBottom: 8 }}><Link href={href}>{label}</Link></div>
+              <div key={href} ><Link href={href}>{label}</Link></div>
             ))}
           </div>
           <div>
-            <div style={{ fontWeight: 600, color: '#fff', marginBottom: 10 }}>Contact</div>
-            <div style={{ marginBottom: 8 }}><a href={pageWaLink(pathname)} target="_blank" rel="noopener">WhatsApp Didi</a></div>
-            <div style={{ marginBottom: 8 }}><a href="mailto:Chowbydidi@gmail.com">Chowbydidi@gmail.com</a></div>
-            <div style={{ marginBottom: 8 }}>Lagos, Nigeria</div>
+            <div className="foot__t">Contact</div>
+            <div><a href={pageWaLink(pathname)} target="_blank" rel="noopener">WhatsApp Didi</a></div>
+            <div><a href="mailto:Chowbydidi@gmail.com">Chowbydidi@gmail.com</a></div>
+            <div>Lagos, Nigeria</div>
           </div>
         </div>
-        <div className="foot__bottom">© {new Date().getFullYear()} Chowby Didi Haus · Lagos, Nigeria · All rights reserved</div>
+        <div className="foot__bottom">© {new Date().getFullYear()} Chowby Didi Haus</div>
       </div>
     </footer>
   )

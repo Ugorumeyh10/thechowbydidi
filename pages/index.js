@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Layout, { waLink } from '../components/Layout'
+import Invite from '../components/Invite'
 import Photo from '../components/Photo'
 import Seo, { SITE } from '../components/Seo'
 import { SERVICES, naira } from '../lib/content'
@@ -18,72 +19,61 @@ export default function Home() {
           founder: { '@type': 'Person', name: 'Blessing Christopher David', jobTitle: 'Founder & Executive Chef' },
         }) }} />
       </Seo>
-
       <Layout>
-        <div className="page">
-          {/* Hero */}
-          <section className="hero">
-            <Photo priority className="hero__media" src="/media/jollof_finished.jpg" alt="Chowby Didi Haus signature smoky jollof rice" sizes="(min-width: 1180px) 1140px, 100vw" />
-            <div className="hero__overlay">
-              <div className="eyebrow">Lagos · Luxury Catering</div>
-              <h1 className="hero__title">Made to<br />Hit Different</h1>
-              <p className="hero__sub">Luxury canapés, curated private dining and breathtaking event tablescapes.</p>
+        <section className="hero">
+          <div className="wrap hero__in">
+            <div className="hero__text">
+              <h1 className="display">Made to hit different</h1>
+              <p className="lead">Canapés, private dining and styled event tables, by Chef Blessing in Lagos.</p>
               <div className="hero__btns">
-                <Link href="/book" className="btn btn--auto">Book an Experience</Link>
-                <a href={waLink('Hi Chowby Didi Haus! I found you on your website (Home page) and would like to enquire.')} className="btn btn--ghost btn--auto" target="_blank" rel="noopener" style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.5)' }}>WhatsApp Us</a>
+                <Link href="/book" className="btn btn--auto">Book your event</Link>
+                <a href={waLink('Hi Chowby Didi Haus! I found you on your website (Home page) and would like to enquire.')} className="btn btn--ghost btn--auto" target="_blank" rel="noopener">Ask on WhatsApp</a>
               </div>
             </div>
-          </section>
+            <img className="hero__platter" src="/media/platter-l.webp" srcSet="/media/platter-s.webp 560w, /media/platter-l.webp 937w"
+              sizes="(min-width: 880px) 520px, 88vw" width="937" height="1390" fetchPriority="high" alt="Oval platter of watermelon, grapes, kiwi, berries and a coconut half" />
+          </div>
+        </section>
 
-          {/* Intro */}
-          <section className="section center">
-            <div className="eyebrow">Chowby Didi Haus</div>
-            <h2 className="h2">Food, turned into living art</h2>
-            <div className="rule" />
-            <p className="lead" style={{ maxWidth: 620, margin: '0 auto' }}>
-              Founded by executive chef <Link href="/about" style={{ color: 'var(--crimson)' }}>Blessing Christopher David</Link> —
-              known as “the Picasso” for the artistry she brings to every plate — Chowby Didi Haus turns
-              gatherings into unforgettable, beautifully styled experiences.
-            </p>
-          </section>
+        <section className="wrap block">
+          <h2 className="h2">What we can bring to your table</h2>
+          <div className="dishes">
+            {SERVICES.map((s) => (
+              <Link href="/services" key={s.name} className={`dish dish--${s.shape}`}>
+                <Photo src={s.img} alt="" sizes="(min-width: 720px) 500px, 90vw" />
+                <h3 className="h3">{s.name}</h3>
+                <p className="price"><span>From</span> {naira(s.from)}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
 
-          {/* Services */}
-          <section className="section">
-            <div className="section__head center">
-              <div className="eyebrow">What We Do</div>
-              <h2 className="h2">Our Signature Services</h2>
-              <div className="rule" style={{ margin: '12px auto' }} />
+        <section className="evening">
+          <div className="wrap block evening__in">
+            <div>
+              <h2 className="h2">Lit, styled and ready before your guests arrive</h2>
+              <p className="lead">Tiered displays, fresh flowers, candles and heat lamps. We set the whole table, not just the food.</p>
+              <Link href="/gallery" className="link">See more tables in the gallery</Link>
             </div>
-            <div className="tiles">
-              {SERVICES.map((s) => (
-                <Link href="/services" key={s.name} className="card tile">
-                  <Photo className="tile__img" src={s.img} alt={s.name} sizes="(min-width: 880px) 360px, 100vw" />
-                  <div className="tile__body">
-                    <h3 className="tile__title">{s.name}</h3>
-                    <div className="tile__price">From {naira(s.from)}</div>
-                    <p className="tile__desc">{s.desc}</p>
-                  </div>
-                </Link>
-              ))}
+            <div className="evening__pics">
+              <Photo src="/media/video7_poster.jpg" alt="Evening table with white lilies, canapés and cocktails under copper heat lamps" sizes="(min-width: 880px) 330px, 45vw" />
+              <Photo src="/media/video3_poster.jpg" alt="Dark table setting with grapefruit, canapés and a small pleated lamp" sizes="(min-width: 880px) 330px, 45vw" />
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* Stats */}
-          <section className="section card" style={{ padding: '24px 18px' }}>
-            <div className="stats">
-              <div><div className="stat__n">500+</div><div className="stat__l">Guests Served</div></div>
-              <div><div className="stat__n">200+</div><div className="stat__l">Events Styled</div></div>
-              <div><div className="stat__n">5★</div><div className="stat__l">Client Rating</div></div>
+        <section className="chef">
+          <div className="wrap chef__in">
+            <div className="chef__text">
+              <h2 className="h2">Chef Blessing cooks like she’s painting</h2>
+              <p className="lead">Clients call her “the Picasso”. She plans every table by colour, texture and height, then makes sure it tastes even better than it looks.</p>
+              <Link href="/about" className="link">Meet Chef Blessing</Link>
             </div>
-          </section>
+            <Photo className="chef__photo" src="/media/ceo.jpg" alt="Chef Blessing Christopher David in her black chef’s jacket" sizes="(min-width: 880px) 550px, 100vw" />
+          </div>
+        </section>
 
-          {/* CTA */}
-          <section className="section center">
-            <h2 className="h2">Ready to create something extraordinary?</h2>
-            <p className="lead" style={{ maxWidth: 520, margin: '0 auto 18px' }}>Tell us about your event — we’ll confirm availability within 24 hours.</p>
-            <Link href="/book" className="btn btn--auto">Start Your Booking</Link>
-          </section>
-        </div>
+        <Invite />
       </Layout>
     </>
   )

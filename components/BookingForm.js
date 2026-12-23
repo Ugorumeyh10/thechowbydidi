@@ -112,7 +112,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
   const waMessage = buildWaMsg({ ...f, notes: composedNotes() })
 
   return (
-    <form className="card" style={{ padding: 20 }} onSubmit={submit} noValidate>
+    <form className="card" onSubmit={submit} noValidate>
       <div className="grid2">
         <div className="field"><label htmlFor="b-name">Your name</label><input id="b-name" autoComplete="name" required value={f.name} onChange={set('name')} placeholder="Full name" /></div>
         <div className="field"><label htmlFor="b-phone">Phone / WhatsApp</label><input id="b-phone" type="tel" autoComplete="tel" required value={f.phone} onChange={set('phone')} placeholder="+234…" /></div>
@@ -145,15 +145,15 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
       {/* ── Style your event (interactive) ── */}
       <div className="styler">
         <div style={{ margin: '4px 0 14px' }}>
-          <div className="app-serif" style={{ fontSize: 20 }}>Style Your Event</div>
+          <div className="app-serif" style={{ fontSize: 20 }}>Style your event</div>
           <p className="note" style={{ marginTop: 4 }}>Pick a vibe and we’ll bring it to life — or leave it to Chef Blessing.</p>
         </div>
 
         <div className="styler__group">
-          <div className="styler__label"><span className="dot" /> Quick Looks — one tap</div>
+          <div className="styler__label"><span className="dot" /> Ready-made looks</div>
           <div className="pills">
             {PRESETS.map((p) => (
-              <button type="button" key={p.name} className="pill" onClick={() => applyPreset(p)}>✨ {p.name}</button>
+              <button type="button" key={p.name} className="pill" onClick={() => applyPreset(p)}>{p.name}</button>
             ))}
           </div>
         </div>
@@ -168,7 +168,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
         </div>
 
         <div className="styler__group">
-          <div className="styler__label"><span className="dot" /> Colour Theme</div>
+          <div className="styler__label"><span className="dot" /> Colours</div>
           <div className="swatches">
             {COLOR_THEMES.map((t) => (
               <button type="button" key={t.name} className={`swatch ${style.theme === t.name ? 'on' : ''}`} aria-pressed={style.theme === t.name} onClick={() => pickTheme(t.name)}>
@@ -190,7 +190,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
         </div>
 
         <div className="styler__group">
-          <div className="styler__label"><span className="dot" /> Decor & Accessories</div>
+          <div className="styler__label"><span className="dot" /> Decor and accessories</div>
           <div className="pills">
             {ACCESSORIES.map((v) => (
               <button type="button" key={v} className={`pill ${style.accessories.includes(v) ? 'on' : ''}`} aria-pressed={style.accessories.includes(v)} onClick={() => toggle('accessories', v)}>{v}</button>
@@ -208,9 +208,9 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
         </div>
 
         <div className="styler__group">
-          <div className="styler__label"><span className="dot" /> Inspiration Photo</div>
+          <div className="styler__label"><span className="dot" /> Inspiration photo</div>
           <input type="file" aria-label="Inspiration photo" accept="image/png,image/jpeg,image/webp" onChange={(e) => setInspiration(e.target.files?.[0] || null)} />
-          {inspiration && <p className="note" style={{ marginTop: 6 }}>📎 {inspiration.name} — we’ll style around it.</p>}
+          {inspiration && <p className="note" style={{ marginTop: 6 }}>{inspiration.name} — we’ll style around it.</p>}
         </div>
 
         {styleSummary() && (
@@ -223,7 +223,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
       <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.company} onChange={set('company')} />
 
       {deposit && (
-        <div style={{ background: 'var(--cream)', border: '1px dashed var(--line)', borderRadius: 12, padding: 14, marginBottom: 14, fontSize: 14 }}>
+        <div style={{ background: 'var(--cream)', borderRadius: 12, padding: 16, marginBottom: 18, fontSize: 16 }}>
           <strong>{f.service}</strong> starts from {naira(deposit.from)}. Estimated 50% deposit to hold your date:{' '}
           <strong style={{ color: 'var(--crimson)' }}>{naira(deposit.dep)}</strong>. Final quote within 24 hours.
         </div>
@@ -238,17 +238,17 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
             {sent.id ? 'We’ll reply within 24 hours. Tap below to also send your details to us on WhatsApp.'
                      : 'Send your details straight to us on WhatsApp so we don’t miss your booking.'}
           </p>
-          <a className="btn btn--wa" href={sent.wa} target="_blank" rel="noopener">📲 Send my booking on WhatsApp</a>
+          <a className="btn btn--wa" href={sent.wa} target="_blank" rel="noopener">Send my booking on WhatsApp</a>
           <button type="button" className="btn btn--ghost" style={{ marginTop: 10 }} onClick={() => { setSent(null); setStatus({ state: 'idle', msg: '' }) }}>Make another booking</button>
         </div>
       ) : (
         <>
           <button type="submit" className="btn" disabled={status.state === 'loading'}>
-            {status.state === 'loading' ? 'Sending…' : 'Send Enquiry — Secure Your Date'}
+            {status.state === 'loading' ? 'Sending…' : 'Send enquiry'}
           </button>
-          <a className="btn btn--wa" style={{ marginTop: 10 }} href={waLink(waMessage)} target="_blank" rel="noopener">Or continue on WhatsApp →</a>
+          <a className="btn btn--wa" style={{ marginTop: 10 }} href={waLink(waMessage)} target="_blank" rel="noopener">Or book on WhatsApp</a>
           <p role="status" className={`note ${status.state === 'err' ? 'msg-err' : ''}`}>{status.msg}</p>
-          <p className="note">Confirmation within 24 hours · Deposit required to hold date · All deposits non-refundable</p>
+          <p className="note">We reply within 24 hours. A 50% deposit holds your date, and deposits are non-refundable.</p>
         </>
       )}
     </form>

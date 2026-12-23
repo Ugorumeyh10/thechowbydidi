@@ -25,74 +25,27 @@ export default function Ebooks() {
     <>
       <Seo title="Culinary E-Books · Chowby Didi Haus" description="Chowby Didi Haus culinary e-books — learn the secrets behind smoky party jollof and more. From $70." image="/media/ebook_cover.jpg" imageAlt="E-book cover: What You Never Knew About Jollof Rice" imageSize={[933, 1400]} />
       <Layout>
-        <div className="page">
-          <div className="center">
-            <div className="eyebrow">The Kitchen, In Your Hands</div>
-            <h1 className="h1">Culinary E-Books</h1>
-            <div className="rule" style={{ margin: '0 auto 8px' }} />
-            <p className="lead" style={{ maxWidth: 600, margin: '0 auto' }}>
-              The recipes, techniques and secrets behind the Chowby Didi Haus kitchen — beautifully written,
-              ready to cook from.
-            </p>
-          </div>
-
-          {/* Featured book */}
-          <section className="section">
-            <div className="card" style={{ display: 'grid', gridTemplateColumns: '1fr', overflow: 'hidden' }}>
-              <div className="ebook-grid">
-                <div style={{ background: 'var(--cream)', padding: 22, display: 'flex', justifyContent: 'center' }}>
-                  <Photo priority src={BOOK.cover} alt={`Cover: ${BOOK.title}`} sizes="320px" style={{ width: '100%', height: 'auto', maxWidth: 320, borderRadius: 10, boxShadow: 'var(--shadow-lg)' }} />
-                </div>
-                <div style={{ padding: '24px 22px' }}>
-                  <div className="eyebrow">New Release · E-Book (PDF)</div>
-                  <h2 className="h2" style={{ marginTop: 6 }}>{BOOK.title}</h2>
-                  <p className="lead" style={{ fontSize: 15 }}>{BOOK.tagline}</p>
-
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, margin: '14px 0' }}>
-                    <span className="app-serif" style={{ fontSize: 40, color: 'var(--gold)', fontWeight: 700 }}>{PRICE}</span>
-                    <span style={{ color: 'var(--soft)', fontSize: 13 }}>instant PDF · cook from any device</span>
-                  </div>
-
-                  <a className="btn btn--wa" href={waLink(ORDER_MSG)} target="_blank" rel="noopener">Buy on WhatsApp — {PRICE}</a>
-                  <Link className="btn" href="/book#pay" style={{ marginTop: 10 }}>Pay by transfer & upload receipt</Link>
-                  <a className="btn btn--ghost" href={BOOK.preview} target="_blank" rel="noopener" style={{ marginTop: 10 }}>Read a free preview</a>
-
-                  <p className="note">After payment we email your e-book to you within 24 hours.</p>
-                </div>
+        <section className="book">
+          <div className="wrap block book__in">
+            <Photo priority className="book__cover" src={BOOK.cover} alt={`Cover: ${BOOK.title}`} sizes="380px" />
+            <div>
+              <h1 className="h2">{BOOK.title}</h1>
+              <p className="lead" style={{ marginTop: 16 }}>{BOOK.tagline}</p>
+              <p className="book__price">{PRICE}</p>
+              <div className="book__btns">
+                <a className="btn btn--wa" href={waLink(ORDER_MSG)} target="_blank" rel="noopener">Buy on WhatsApp</a>
+                <Link className="btn" href="/book#pay">Pay by bank transfer</Link>
+                <a className="btn btn--ghost" href={BOOK.preview} target="_blank" rel="noopener">Read a free preview</a>
               </div>
-
-              <div style={{ padding: '4px 22px 24px', borderTop: '1px solid var(--line)' }}>
-                <h3 className="app-serif" style={{ fontSize: 18, margin: '16px 0 10px' }}>What’s inside</h3>
-                <div className="inside-grid">
-                  {BOOK.inside.map((t) => (
-                    <div key={t} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14, color: 'var(--ink)' }}>
-                      <span style={{ color: 'var(--gold)' }}>✦</span><span>{t}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <p style={{ marginTop: 18 }}>A PDF you can cook from on any device. We email it within 24 hours of payment.</p>
             </div>
-          </section>
-
-          <section className="section center">
-            <div className="eyebrow">More Coming Soon</div>
-            <h2 className="h2">A whole collection in the works</h2>
-            <p className="lead" style={{ maxWidth: 520, margin: '0 auto 16px' }}>
-              Canapés, grazing tables, party classics and more — straight from Chef Blessing’s kitchen.
-              Join the list to hear first.
-            </p>
-            <a href="#join" className="btn btn--auto">Join the list</a>
-          </section>
-        </div>
-
-        <style jsx>{`
-          .ebook-grid { display: grid; grid-template-columns: 1fr; }
-          .inside-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-          @media (min-width: 760px) {
-            .ebook-grid { grid-template-columns: 0.9fr 1.1fr; }
-            .inside-grid { grid-template-columns: 1fr 1fr; }
-          }
-        `}</style>
+          </div>
+        </section>
+        <section className="wrap block">
+          <h2 className="h2">What’s inside</h2>
+          <ul className="ticks">{BOOK.inside.map((t) => <li key={t}>{t}</li>)}</ul>
+          <p className="lead" style={{ marginTop: 40 }}>More e-books are on the way: canapés, grazing tables and party classics. <a href="#join" className="link">Join the list</a> to hear first.</p>
+        </section>
       </Layout>
     </>
   )
