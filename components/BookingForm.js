@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { SERVICE_OPTIONS, SERVICE_FROM, naira, COLOR_THEMES, FLOWERS, ACCESSORIES, LIGHTING, VENUES, PRESETS } from '../lib/content'
 import { waLink } from './Layout'
 import { prepareUpload } from '../lib/upload'
@@ -20,7 +20,9 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
   useEffect(() => { setF((s) => ({ ...s, type: initialType })) }, [initialType])
   // Set in the browser, so a page built weeks ago never blocks the wrong dates.
   const [today, setToday] = useState('')
+  const openedAt = useRef(0) // how long the form took is a spam check
   useEffect(() => {
+    openedAt.current = performance.now()
     const d = new Date()
     setToday(new Date(d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10))
   }, [])
@@ -56,7 +58,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
   }
   const composedNotes = () => {
     const s = styleSummary()
-    return [f.notes, s && `Styling — ${s}`, inspiration && '📎 Inspiration photo attached']
+    return [f.notes, s && `Styling — ${s}`, inspiration && 'Inspiration photo: sent to the Chowby inbox by email']
       .filter(Boolean).join('\n')
   }
 
@@ -75,7 +77,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
       setStatus({ state: 'err', msg: 'Please fill in Name, Phone & Service.' }); return
     }
     setStatus({ state: 'loading', msg: 'Sending…' })
-    const payload = { ...f, notes: composedNotes() }
+    const payload = { ...f, notes: composedNotes(), elapsed: Math.round(performance.now() - openedAt.current) }
     const snapshot = { ...payload }
     try {
       if (inspiration) {

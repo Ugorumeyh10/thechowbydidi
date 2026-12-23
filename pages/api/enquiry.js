@@ -8,7 +8,7 @@ import { notifyTeam } from '../../lib/notify'
 import { randomBytes } from 'crypto'
 import {
   getClientIp, rateLimited, isBot, cleanLine, cleanText, cleanEmail,
-  escapeHtml as h, greetingName, checkUpload, safeFileName,
+  escapeHtml as h, greetingName, checkUpload, safeFileName, badPhone, filledTooFast,
 } from '../../lib/security'
 import { SERVICE_OPTIONS } from '../../lib/content'
 
@@ -41,6 +41,12 @@ export default async function handler(req, res) {
 
   if (!name || !phone || !service) {
     return res.status(400).json({ error: 'Name, phone and service are required' })
+  }
+  if (badPhone(phone)) {
+    return res.status(400).json({ error: 'Please check your phone number, so we can reach you' })
+  }
+  if (filledTooFast(body.elapsed)) {
+    return res.status(400).json({ error: 'Please wait a few seconds, then press send again. If this keeps showing, refresh the page or book on WhatsApp.' })
   }
   if (!SERVICE_OPTIONS.includes(service)) {
     return res.status(400).json({ error: 'Please choose a service from the list' })

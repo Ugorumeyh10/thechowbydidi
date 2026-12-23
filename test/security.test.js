@@ -44,3 +44,10 @@ test('csv: formulas are neutralised, phone numbers are kept', () => {
   assert.equal(S.csvCell('=HYPERLINK("x")'), `"'=HYPERLINK(""x"")"`)
   assert.equal(S.csvCell('+234 800 000 0000'), '+234 800 000 0000')
 })
+test('spam: fictional numbers and instant forms are stopped, real ones pass', () => {
+  for (const p of ['+12015550123', '201-555-0199', '12345', '0000000000']) assert.equal(S.badPhone(p), true, p)
+  for (const p of ['+234 803 555 0123', '08035550123', '8035550123', '+44 7911 123456', '+1 212 736 5000']) assert.equal(S.badPhone(p), false, p)
+  assert.equal(S.filledTooFast(900), true)
+  assert.equal(S.filledTooFast(undefined), true)
+  assert.equal(S.filledTooFast(9000), false)
+})

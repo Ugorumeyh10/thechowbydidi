@@ -1,5 +1,5 @@
 import Head from 'next/head'
-import { useEffect, useState, useCallback, useMemo } from 'react'
+import { Fragment, useEffect, useState, useCallback, useMemo } from 'react'
 
 const RED = '#e24b4a'
 const CREAM = '#f7f4f0'
@@ -197,7 +197,8 @@ export default function Admin() {
             {pageRows.map((e) => {
               const linked = receiptsByRef[e.id] || []
               return (
-                <tr key={e.id} style={rowStyle}>
+                <Fragment key={e.id}>
+                <tr style={e.notes ? undefined : rowStyle}>
                   <Td>{fmt(e.created_at || e.timestamp)}</Td>
                   <Td>{e.id}</Td>
                   <Td>{e.type || 'enquiry'}</Td>
@@ -221,6 +222,16 @@ export default function Admin() {
                       onSet={(s) => setStatus('enquiries', e.id, s)} />
                   </Td>
                 </tr>
+                {e.notes && (
+                  <tr style={rowStyle}>
+                    <td colSpan={13} style={{ padding: '0 14px 14px' }}>
+                      <div style={{ background: CREAM, borderRadius: 8, padding: '10px 14px', maxWidth: 820, fontSize: 14, lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                        <strong>Notes: </strong>{e.notes}
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               )
             })}
           </tbody>
