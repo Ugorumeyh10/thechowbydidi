@@ -33,8 +33,10 @@ export default function TableWalk() {
     const wide = window.matchMedia('(min-width: 880px)')
     // Less movement or less data: one still per dish, no in-between pictures.
     const stills = window.matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(navigator.connection?.saveData)
-    const size = wide.matches ? 'l' : 's'
-    const images = []
+    let size = wide.matches ? 'l' : 's'
+    let images = []
+    let idle = 0
+    let resting = true
     let stopped = false
     let raf = 0
     let now = 0
@@ -45,8 +47,17 @@ export default function TableWalk() {
       images.forEach((_, i) => { if (best < 0 || Math.abs(i - now) < Math.abs(best - now)) best = i })
       if (best < 0 || best === drawn) return
       const img = images[best]
-      if (cv.width !== img.naturalWidth) { cv.width = img.naturalWidth; cv.height = img.naturalHeight }
-      ctx.drawImage(img, 0, 0)
+      // Match the screen's real pixels and crop to fit, never stretch.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const w = Math.round(cv.clientWidth * dpr)
+      const h = Math.round(cv.clientHeight * dpr)
+      if (!w || !h) return
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h }
+      const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight)
+      const dw = img.naturalWidth * scale
+      const dh = img.naturalHeight * scale
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh)
       drawn = best
     }
 
@@ -58,7 +69,7 @@ export default function TableWalk() {
       const pos = Math.min(1, Math.max(0, -r.top / room)) * (KEYS.length - 1)
       const near = Math.round(pos)
       setAt(near)
-      if (stills) return KEYS[near]
+      if (stills || resting) return KEYS[near] // always stop on the dish that is named
       const i = Math.min(Math.floor(pos), KEYS.length - 2)
       const f = pos - i
       return KEYS[i] + f * f * (3 - 2 * f) * (KEYS[i + 1] - KEYS[i])
@@ -66,21 +77,30 @@ export default function TableWalk() {
     const tick = () => {
       raf = 0
       const to = target()
-      now = stills || Math.abs(to - now) < 0.3 ? to : now + (to - now) * 0.22
+      now = stills || Math.abs(to - now) < 0.3 ? to : now + (to - now) * (resting ? 0.12 : 0.22)
       draw()
       if (now !== to) wake()
     }
     const wake = () => { if (!raf) raf = requestAnimationFrame(tick) }
 
+    const onScroll = () => {
+      resting = false
+      clearTimeout(idle)
+      idle = setTimeout(() => { resting = true; wake() }, 180)
+      wake()
+    }
+
     const load = async () => {
+      const mine = images
+      const set = size
       const queue = stills ? [...KEYS] : loadOrder()
       const worker = async () => {
-        while (queue.length && !stopped) {
+        while (queue.length && !stopped && mine === images) {
           const i = queue.shift()
           const img = new Image()
-          img.src = url(size, i)
+          img.src = url(set, i)
           try { await img.decode() } catch { continue }
-          images[i] = img
+          mine[i] = img
           wake()
         }
       }
@@ -89,14 +109,20 @@ export default function TableWalk() {
     // The rest of the page comes first.
     if (document.readyState === 'complete') load()
     else window.addEventListener('load', load, { once: true })
-    window.addEventListener('scroll', wake, { passive: true })
-    window.addEventListener('resize', wake)
+    // A resized window needs redrawing, and may need the other set of pictures.
+    const onResize = () => { drawn = -1; wake() }
+    const onSwap = () => { size = wide.matches ? 'l' : 's'; images = []; drawn = -1; load() }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize)
+    wide.addEventListener('change', onSwap)
     return () => {
       stopped = true
       cancelAnimationFrame(raf)
       window.removeEventListener('load', load)
-      window.removeEventListener('scroll', wake)
-      window.removeEventListener('resize', wake)
+      clearTimeout(idle)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
+      wide.removeEventListener('change', onSwap)
     }
   }, [])
 
