@@ -2,23 +2,25 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { waLink } from './Layout'
 
-// The camera moves along a real Chowby table as the visitor scrolls. The picture
-// keeps its upright shape and each stop names the dish it is showing. `frame` is the
-// picture for that stop; `high` puts the words at the top on phones, clear of the dish.
-const LAST = 63
+// The camera moves along a real Chowby table as the visitor scrolls. Each stop
+// names the dish it is showing. `frame` is the picture for that stop; `high`
+// puts the words at the top on phones, clear of the dish; `room` is the colour
+// behind the words on wide screens, taken from the dish.
+const LAST = 111
 const STOPS = [
-  { frame: 3, high: true, name: 'Whole fish', text: 'Under chopped tomato and herbs, ringed with potatoes and citrus.' },
-  { frame: 27, name: 'Rigatoni and meatballs', text: 'In tomato sauce, finished with grated cheese and rocket.' },
-  { frame: 42, name: 'Berry pastry', text: 'Golden, dusted with sugar and tied with a red ribbon.' },
-  { frame: 54, name: 'Sliced beef', text: 'Served pink on a bed of chopped greens.' },
+  { frame: 4, high: true, room: '#1f3a2c', name: 'Whole fish', text: 'Under chopped tomato and herbs, ringed with potatoes and citrus.' },
+  { frame: 46, room: '#7a2e0e', name: 'Rigatoni and meatballs', text: 'In tomato sauce, finished with grated cheese and rocket.' },
+  { frame: 74, room: '#7d1528', name: 'Berry pastry', text: 'Golden, dusted with sugar and tied with a red ribbon.' },
+  { frame: 93, room: '#2f2a1c', name: 'Sliced beef', text: 'Served pink on a bed of chopped greens.' },
 ]
 const KEYS = [0, ...STOPS.map((s) => s.frame), LAST]
-const url = (size, i) => `/media/walk/${size}-${String(i).padStart(2, '0')}.webp`
+// The stops are large and sharp. The rest are only seen moving, so they are light.
+const url = (size, i) => `/media/table/${size}-${String(i).padStart(3, '0')}.${KEYS.includes(i) ? 'webp' : 'avif'}`
 
 // Rough pass first, so a fast scroll always has something close to show.
-const loadOrder = () => {
+const loadOrder = (finest) => {
   const seen = new Set(KEYS)
-  for (const step of [8, 4, 2, 1]) for (let i = 0; i <= LAST; i += step) seen.add(i)
+  for (const step of [16, 8, 4, 2, 1]) if (step >= finest) for (let i = 0; i <= LAST; i += step) seen.add(i)
   return [...seen]
 }
 
@@ -31,14 +33,17 @@ export default function TableWalk() {
     const cv = canvas.current
     const ctx = cv.getContext('2d')
     const wide = window.matchMedia('(min-width: 880px)')
-    // Less movement or less data: one still per dish, no in-between pictures.
-    const stills = window.matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(navigator.connection?.saveData)
+    const net = navigator.connection
+    // Less movement, less data or a slow line: one still per dish.
+    const stills = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      || Boolean(net?.saveData) || /(^|-)[23]g$/.test(net?.effectiveType || '')
     let size = wide.matches ? 'l' : 's'
     let images = []
-    let idle = 0
-    let resting = true
     let stopped = false
+    let resting = true
+    let idle = 0
     let raf = 0
+    let last = 0
     let now = 0
     let drawn = -1
 
@@ -74,15 +79,17 @@ export default function TableWalk() {
       const f = pos - i
       return KEYS[i] + f * f * (3 - 2 * f) * (KEYS[i + 1] - KEYS[i])
     }
-    const tick = () => {
+    const tick = (time) => {
       raf = 0
+      // Same speed on 60 Hz and 120 Hz screens.
+      const dt = last ? Math.min(50, time - last) : 16
       const to = target()
-      now = stills || Math.abs(to - now) < 0.3 ? to : now + (to - now) * (resting ? 0.12 : 0.22)
+      const ease = 1 - Math.exp(-dt / (resting ? 150 : 70))
+      now = stills || Math.abs(to - now) < 0.4 ? to : now + (to - now) * ease
       draw()
-      if (now !== to) wake()
+      if (now !== to) { last = time; wake() } else last = 0
     }
     const wake = () => { if (!raf) raf = requestAnimationFrame(tick) }
-
     const onScroll = () => {
       resting = false
       clearTimeout(idle)
@@ -93,7 +100,7 @@ export default function TableWalk() {
     const load = async () => {
       const mine = images
       const set = size
-      const queue = stills ? [...KEYS] : loadOrder()
+      const queue = stills ? [...KEYS] : loadOrder(set === 'l' ? 1 : 2)
       const worker = async () => {
         while (queue.length && !stopped && mine === images) {
           const i = queue.shift()
@@ -104,7 +111,7 @@ export default function TableWalk() {
           wake()
         }
       }
-      await Promise.all(Array.from({ length: 4 }, worker))
+      await Promise.all(Array.from({ length: 6 }, worker))
     }
     // The rest of the page comes first.
     if (document.readyState === 'complete') load()
@@ -118,8 +125,8 @@ export default function TableWalk() {
     return () => {
       stopped = true
       cancelAnimationFrame(raf)
-      window.removeEventListener('load', load)
       clearTimeout(idle)
+      window.removeEventListener('load', load)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
       wide.removeEventListener('change', onSwap)
@@ -127,15 +134,16 @@ export default function TableWalk() {
   }, [])
 
   const show = (i, high) => `walk__words${high ? ' walk__words--high' : ''}${at === i ? ' on' : ''}`
+  const room = STOPS[at - 1]?.room || '#4a1328'
   return (
     <section className="walk" ref={root}>
-      <div className={`walk__stage ${at < 2 ? 'walk__stage--high' : ''}`}>
+      <div className={`walk__stage ${at < 2 ? 'walk__stage--high' : ''}`} style={{ '--room': room }}>
         <div className="walk__view">
-        <picture>
-          <source media="(min-width: 880px)" srcSet={url('l', 0)} />
-          <img src={url('s', 0)} fetchPriority="high" alt="A Chowby Didi Haus table with whole fish, rigatoni and meatballs, a berry pastry and sliced beef" />
-        </picture>
-        <canvas ref={canvas} aria-hidden="true" />
+          <picture>
+            <source media="(min-width: 880px)" srcSet={url('l', 0)} />
+            <img src={url('s', 0)} fetchPriority="high" alt="A Chowby Didi Haus table with whole fish, rigatoni and meatballs, a berry pastry and sliced beef" />
+          </picture>
+          <canvas ref={canvas} aria-hidden="true" />
         </div>
         <div className="wrap walk__in">
           <div className={show(0, true)}>
@@ -156,6 +164,7 @@ export default function TableWalk() {
             <h2 className="h1">What should we put on yours?</h2>
             <div className="walk__btns"><Link href="/book" className="btn btn--auto">Book your event</Link></div>
           </div>
+          <p className={`walk__cue ${at === 0 ? 'on' : ''}`} aria-hidden="true">Scroll to walk along the table</p>
         </div>
       </div>
     </section>

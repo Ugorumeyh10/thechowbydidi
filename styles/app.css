@@ -94,6 +94,7 @@ picture { display: block; }
 /* Home: a full-screen walk along the table, moved by scrolling */
 .walk { height: 460vh; background: var(--grape); color: #fff; }
 .walk__stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.walk__cue { display: none; }
 /* The upright picture keeps its own shape, so nothing is zoomed in. On phones it
    spans the width, resting at the bottom while the words are at the top. */
 .walk__view { position: absolute; top: 0; left: 0; right: 0; height: min(100%, 177.8vw); transition: transform .6s cubic-bezier(.3, .7, .2, 1); }
@@ -109,13 +110,18 @@ picture { display: block; }
 .walk__words { position: absolute; left: var(--gut); right: var(--gut); bottom: calc(100vh - 100svh + var(--tab-h) + 32px); padding-right: 64px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
 .walk__words--high { top: 96px; bottom: auto; padding-right: 0; }
 .walk__words.on { opacity: 1; visibility: visible; }
-.walk__words .lead { margin-top: 14px; max-width: 24em; }
+.walk__words .lead { margin-top: 14px; max-width: 24em; text-wrap: balance; }
 .walk__btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .walk .btn--ghost { color: #fff; }
 .walk .btn--ghost:hover { background: #fff; border-color: #fff; color: var(--grape); }
 @media (min-width: 880px) {
   .walk__view, .walk__stage--high .walk__view { left: auto; width: 54%; height: 100%; transform: none; }
-  .walk__view::before { background: linear-gradient(90deg, var(--grape) 0%, rgb(74 19 40 / .72) 10%, transparent 32%), linear-gradient(rgb(40 8 22 / .8), rgb(40 8 22 / .45) 9%, transparent 20%); }
+  /* Each dish brings its own deep colour, and the picture fades into it */
+  .walk__stage { background: var(--room); transition: background-color .7s; }
+  .walk__view { -webkit-mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .45) 12%, #000 30%); mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .45) 12%, #000 30%); }
+  .walk__view::before { background: linear-gradient(rgb(40 8 22 / .8), rgb(40 8 22 / .45) 9%, transparent 20%); }
+  .walk__cue { display: block; position: absolute; left: var(--gut); bottom: 40px; font-size: 16px; opacity: 0; transition: opacity .35s; }
+  .walk__cue.on { opacity: .85; }
   .walk__view::before, .walk__stage--high .walk__view::before { opacity: 1; }
   .walk__view::after { opacity: 0; }
   .walk__words, .walk__words--high { top: auto; bottom: auto; top: 50%; transform: translateY(-50%); right: auto; width: min(48%, 640px); padding-right: 0; }
