@@ -1,15 +1,16 @@
 import Link from 'next/link'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { waLink } from './Layout'
 
-// The camera moves along a real Chowby table as the visitor scrolls. Each stop
-// names the dish the plate is showing. `frame` is the picture for that stop.
-const LAST = 71
+// The camera moves along a real Chowby table as the visitor scrolls. The picture
+// fills the screen and each stop names the dish it is showing. `frame` is the
+// picture for that stop; `high` puts the words at the top on phones, clear of the dish.
+const LAST = 63
 const STOPS = [
-  { frame: 4, name: 'Whole fish', text: 'Under chopped tomato and herbs, ringed with potatoes and citrus.' },
-  { frame: 30, name: 'Rigatoni and meatballs', text: 'In tomato sauce, finished with grated cheese and rocket.' },
-  { frame: 43, name: 'Berry pastry', text: 'Golden, dusted with sugar and tied with a red ribbon.' },
-  { frame: 57, name: 'Sliced beef', text: 'Served pink on a bed of chopped greens.' },
+  { frame: 3, high: true, name: 'Whole fish', text: 'Under chopped tomato and herbs, ringed with potatoes and citrus.' },
+  { frame: 27, name: 'Rigatoni and meatballs', text: 'In tomato sauce, finished with grated cheese and rocket.' },
+  { frame: 42, name: 'Berry pastry', text: 'Golden, dusted with sugar and tied with a red ribbon.' },
+  { frame: 54, name: 'Sliced beef', text: 'Served pink on a bed of chopped greens.' },
 ]
 const KEYS = [0, ...STOPS.map((s) => s.frame), LAST]
 const url = (size, i) => `/media/walk/${size}-${String(i).padStart(2, '0')}.webp`
@@ -24,11 +25,11 @@ const loadOrder = () => {
 export default function TableWalk() {
   const root = useRef(null)
   const canvas = useRef(null)
+  const [at, setAt] = useState(0)
 
   useEffect(() => {
     const cv = canvas.current
     const ctx = cv.getContext('2d')
-    const stops = [...root.current.querySelectorAll('[data-stop]')]
     const wide = window.matchMedia('(min-width: 880px)')
     // Less movement or less data: one still per dish, no in-between pictures.
     const stills = window.matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(navigator.connection?.saveData)
@@ -49,18 +50,18 @@ export default function TableWalk() {
       drawn = best
     }
 
-    // Where the visitor is between two stops decides which picture shows.
+    // How far through the section decides the stop, and the picture between stops.
+    // The curve lingers on each dish and moves faster in between.
     const target = () => {
-      const eye = window.innerHeight * (wide.matches ? 0.5 : 0.77)
-      const at = stops.map((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - eye })
-      if (at[0] >= 0) return KEYS[0]
-      for (let i = 1; i < at.length; i++) {
-        if (at[i] >= 0) {
-          const part = -at[i - 1] / (at[i] - at[i - 1])
-          return stills ? KEYS[part < 0.5 ? i - 1 : i] : KEYS[i - 1] + part * (KEYS[i] - KEYS[i - 1])
-        }
-      }
-      return LAST
+      const r = root.current.getBoundingClientRect()
+      const room = r.height - cv.offsetHeight
+      const pos = Math.min(1, Math.max(0, -r.top / room)) * (KEYS.length - 1)
+      const near = Math.round(pos)
+      setAt(near)
+      if (stills) return KEYS[near]
+      const i = Math.min(Math.floor(pos), KEYS.length - 2)
+      const f = pos - i
+      return KEYS[i] + f * f * (3 - 2 * f) * (KEYS[i + 1] - KEYS[i])
     }
     const tick = () => {
       raf = 0
@@ -99,33 +100,33 @@ export default function TableWalk() {
     }
   }, [])
 
+  const show = (i, high) => `walk__words${high ? ' walk__words--high' : ''}${at === i ? ' on' : ''}`
   return (
     <section className="walk" ref={root}>
-      <div className="wrap walk__in">
-        <div className="walk__intro" data-stop>
-          <h1 className="display">Made to hit different</h1>
-          <p className="lead">Canapés, private dining and styled event tables, by Chef Blessing in Lagos.</p>
-          <div className="walk__btns">
-            <Link href="/book" className="btn btn--auto">Book your event</Link>
-            <a href={waLink('Hi Chowby Didi Haus! I found you on your website (Home page) and would like to enquire.')} className="btn btn--ghost btn--auto" target="_blank" rel="noopener">Ask on WhatsApp</a>
+      <div className={`walk__stage ${at < 2 ? 'walk__stage--high' : ''}`}>
+        <picture>
+          <source media="(min-width: 880px)" srcSet={url('l', 0)} />
+          <img src={url('s', 0)} fetchPriority="high" alt="A Chowby Didi Haus table with whole fish, rigatoni and meatballs, a berry pastry and sliced beef" />
+        </picture>
+        <canvas ref={canvas} aria-hidden="true" />
+        <div className="walk__shade" />
+        <div className="wrap walk__in">
+          <div className={show(0, true)}>
+            <h1 className="display">Made to hit different</h1>
+            <p className="lead">Canapés, private dining and styled event tables, by Chef Blessing in Lagos.</p>
+            <div className="walk__btns">
+              <Link href="/book" className="btn btn--auto">Book your event</Link>
+              <a href={waLink('Hi Chowby Didi Haus! I found you on your website (Home page) and would like to enquire.')} className="btn btn--ghost btn--auto" target="_blank" rel="noopener">Ask on WhatsApp</a>
+            </div>
           </div>
-        </div>
-        <div className="walk__stage">
-          <div className="walk__plate">
-            <img src={url('l', 0)} srcSet={`${url('s', 0)} 420w, ${url('l', 0)} 640w`} sizes="(min-width: 880px) 480px, 80vw" width="640" height="853"
-              fetchPriority="high" alt="A Chowby Didi Haus table with whole fish, rigatoni and meatballs, a berry pastry and sliced beef" />
-            <canvas ref={canvas} aria-hidden="true" />
-          </div>
-        </div>
-        <div className="walk__stops">
-          {STOPS.map((s) => (
-            <div key={s.name} className="walk__stop" data-stop>
-              <h2 className="h2">{s.name}</h2>
+          {STOPS.map((s, i) => (
+            <div key={s.name} className={show(i + 1, s.high)}>
+              <h2 className="h1">{s.name}</h2>
               <p className="lead">{s.text}</p>
             </div>
           ))}
-          <div className="walk__stop" data-stop>
-            <h2 className="h2">What should we put on yours?</h2>
+          <div className={show(STOPS.length + 1)}>
+            <h2 className="h1">What should we put on yours?</h2>
             <div className="walk__btns"><Link href="/book" className="btn btn--auto">Book your event</Link></div>
           </div>
         </div>

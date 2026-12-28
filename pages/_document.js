@@ -4,7 +4,7 @@ export default function Document() {
   return (
     <Html lang="en-NG">
       <Head>
-        <meta name="theme-color" content="#f6bfae" />
+        <meta name="theme-color" content="#4a1328" />
         <link rel="preload" href="/fonts/yeseva-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/mulish-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="icon" href="/favicon.ico" sizes="48x48" />
