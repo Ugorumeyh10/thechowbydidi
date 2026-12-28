@@ -174,5 +174,139 @@
    480,
    780
   ]
+ },
+ "flowers_table": {
+  "w": 480,
+  "h": 854,
+  "sizes": [
+   480
+  ]
+ },
+ "launch_skewers": {
+  "w": 480,
+  "h": 854,
+  "sizes": [
+   480
+  ]
+ },
+ "date_night": {
+  "w": 360,
+  "h": 454,
+  "sizes": [
+   360
+  ]
+ },
+ "pink_table": {
+  "w": 500,
+  "h": 886,
+  "sizes": [
+   480,
+   500
+  ]
+ },
+ "unboxing": {
+  "w": 500,
+  "h": 886,
+  "sizes": [
+   480,
+   500
+  ]
+ },
+ "party_trays": {
+  "w": 480,
+  "h": 854,
+  "sizes": [
+   480
+  ]
+ },
+ "jollof_wings": {
+  "w": 480,
+  "h": 640,
+  "sizes": [
+   480
+  ]
+ },
+ "peppered_fish": {
+  "w": 480,
+  "h": 640,
+  "sizes": [
+   480
+  ]
+ },
+ "penne_beef": {
+  "w": 1200,
+  "h": 1600,
+  "sizes": [
+   480,
+   960,
+   1200
+  ]
+ },
+ "jollof_plantain": {
+  "w": 1200,
+  "h": 900,
+  "sizes": [
+   480,
+   960,
+   1200
+  ]
+ },
+ "mince_cups": {
+  "w": 480,
+  "h": 640,
+  "sizes": [
+   480
+  ]
+ },
+ "small_chops_cups": {
+  "w": 480,
+  "h": 640,
+  "sizes": [
+   480
+  ]
+ },
+ "step_cups": {
+  "w": 480,
+  "h": 640,
+  "sizes": [
+   480
+  ]
+ },
+ "whole_chicken": {
+  "w": 480,
+  "h": 640,
+  "sizes": [
+   480
+  ]
+ },
+ "feast_table": {
+  "w": 360,
+  "h": 480,
+  "sizes": [
+   360
+  ]
+ },
+ "biscoff_salad": {
+  "w": 480,
+  "h": 318,
+  "sizes": [
+   480
+  ]
+ },
+ "wine_pour": {
+  "w": 360,
+  "h": 480,
+  "sizes": [
+   360
+  ]
+ },
+ "fish_rice": {
+  "w": 1024,
+  "h": 1280,
+  "sizes": [
+   480,
+   960,
+   1024
+  ]
  }
 }

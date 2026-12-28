@@ -408,3 +408,8 @@ form.card { padding: clamp(20px, 3vw, 36px) !important; }
 .tables .btn { margin-top: 18px; padding-left: 12px; padding-right: 12px; }
 @media (min-width: 720px) { .tables { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tables p.price-line { margin-top: auto; padding-top: 6px; } }
 @media (prefers-reduced-motion: reduce) { .plate__pic img { transition: none; } .plate:hover .plate__pic img { transform: none; } }
+
+/* Gallery photos that open the full clip on TikTok */
+.gallery__post { display: block; position: relative; overflow: hidden; }
+.gallery__post span { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 99px; background: rgb(74 19 40 / .88); color: #fff; font: 700 13px/1 var(--sans); }
+.gallery__post:hover span { background: var(--melon); }
