@@ -94,15 +94,18 @@ picture { display: block; }
 /* Home: a full-screen walk along the table, moved by scrolling */
 .walk { height: 460vh; background: var(--grape); color: #fff; }
 .walk__stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
-.walk__stage picture, .walk__stage img, .walk__stage canvas, .walk__shade { position: absolute; inset: 0; width: 100%; height: 100%; }
-.walk__stage img, .walk__stage canvas { object-fit: cover; }
+/* The upright picture keeps its own shape, so nothing is zoomed in. On phones it
+   spans the width, resting at the bottom while the words are at the top. */
+.walk__view { position: absolute; top: 0; left: 0; right: 0; height: min(100%, 177.8vw); transition: transform .6s cubic-bezier(.3, .7, .2, 1); }
+.walk__stage--high .walk__view { transform: translateY(max(0px, 100svh - var(--tab-h) - 177.8vw)); }
+.walk__view img, .walk__view canvas, .walk__view::before, .walk__view::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .walk__stage :focus-visible { outline-color: #fff; }
-.walk__shade::before, .walk__shade::after { content: ''; position: absolute; inset: 0; transition: opacity .5s; }
-.walk__shade::before { background: linear-gradient(rgb(40 8 22 / .86) 0%, rgb(40 8 22 / .74) 42%, transparent 64%); opacity: 0; }
-.walk__shade::after { background: linear-gradient(rgb(40 8 22 / .5) 0%, transparent 16%, transparent 46%, rgb(40 8 22 / .88) 78%); }
-.walk__stage--high .walk__shade::before { opacity: 1; }
-.walk__stage--high .walk__shade::after { opacity: 0; }
-.walk__in { position: relative; height: 100%; }
+.walk__view::before, .walk__view::after { content: ''; z-index: 1; inset: -1px; width: auto; height: auto; transition: opacity .5s; }
+.walk__view::before { background: linear-gradient(var(--grape) 0%, rgb(74 19 40 / .84) 30%, transparent 58%); opacity: 0; }
+.walk__view::after { background: linear-gradient(rgb(40 8 22 / .4) 0%, transparent 14%, transparent 50%, rgb(74 19 40 / .86) 80%, var(--grape) 100%); }
+.walk__stage--high .walk__view::before { opacity: 1; }
+.walk__stage--high .walk__view::after { opacity: 0; }
+.walk__in { position: relative; z-index: 2; height: 100%; }
 .walk__words { position: absolute; left: var(--gut); right: var(--gut); bottom: calc(100vh - 100svh + var(--tab-h) + 32px); padding-right: 64px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
 .walk__words--high { top: 96px; bottom: auto; padding-right: 0; }
 .walk__words.on { opacity: 1; visibility: visible; }
@@ -111,10 +114,11 @@ picture { display: block; }
 .walk .btn--ghost { color: #fff; }
 .walk .btn--ghost:hover { background: #fff; border-color: #fff; color: var(--grape); }
 @media (min-width: 880px) {
-  .walk__shade::before { background: linear-gradient(90deg, rgb(40 8 22 / .82) 0%, rgb(40 8 22 / .62) 32%, transparent 60%), linear-gradient(rgb(40 8 22 / .55), transparent 18%); }
-  .walk__shade::before, .walk__stage--high .walk__shade::before { opacity: 1; }
-  .walk__shade::after { opacity: 0; }
-  .walk__words, .walk__words--high { top: auto; bottom: 14vh; right: auto; width: min(56%, 720px); padding-right: 0; }
+  .walk__view, .walk__stage--high .walk__view { left: auto; width: 54%; height: 100%; transform: none; }
+  .walk__view::before { background: linear-gradient(90deg, var(--grape) 0%, rgb(74 19 40 / .72) 10%, transparent 32%), linear-gradient(rgb(40 8 22 / .8), rgb(40 8 22 / .45) 9%, transparent 20%); }
+  .walk__view::before, .walk__stage--high .walk__view::before { opacity: 1; }
+  .walk__view::after { opacity: 0; }
+  .walk__words, .walk__words--high { top: auto; bottom: auto; top: 50%; transform: translateY(-50%); right: auto; width: min(48%, 640px); padding-right: 0; }
   .walk__words .lead { margin-top: 20px; }
 }
 

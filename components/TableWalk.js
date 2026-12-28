@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { waLink } from './Layout'
 
 // The camera moves along a real Chowby table as the visitor scrolls. The picture
-// fills the screen and each stop names the dish it is showing. `frame` is the
+// keeps its upright shape and each stop names the dish it is showing. `frame` is the
 // picture for that stop; `high` puts the words at the top on phones, clear of the dish.
 const LAST = 63
 const STOPS = [
@@ -54,7 +54,7 @@ export default function TableWalk() {
     // The curve lingers on each dish and moves faster in between.
     const target = () => {
       const r = root.current.getBoundingClientRect()
-      const room = r.height - cv.offsetHeight
+      const room = r.height - cv.closest('.walk__stage').offsetHeight
       const pos = Math.min(1, Math.max(0, -r.top / room)) * (KEYS.length - 1)
       const near = Math.round(pos)
       setAt(near)
@@ -104,12 +104,13 @@ export default function TableWalk() {
   return (
     <section className="walk" ref={root}>
       <div className={`walk__stage ${at < 2 ? 'walk__stage--high' : ''}`}>
+        <div className="walk__view">
         <picture>
           <source media="(min-width: 880px)" srcSet={url('l', 0)} />
           <img src={url('s', 0)} fetchPriority="high" alt="A Chowby Didi Haus table with whole fish, rigatoni and meatballs, a berry pastry and sliced beef" />
         </picture>
         <canvas ref={canvas} aria-hidden="true" />
-        <div className="walk__shade" />
+        </div>
         <div className="wrap walk__in">
           <div className={show(0, true)}>
             <h1 className="display">Made to hit different</h1>
