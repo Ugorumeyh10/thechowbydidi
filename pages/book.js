@@ -1,14 +1,19 @@
+import { useMemo } from 'react'
 import { useRouter } from 'next/router'
 import Layout from '../components/Layout'
 import Seo from '../components/Seo'
 import BookingForm from '../components/BookingForm'
 import ReceiptForm from '../components/ReceiptForm'
 import { SERVICE_OPTIONS } from '../lib/content'
+import { parseSpread } from '../lib/spread'
 
 export default function Book() {
   const { query } = useRouter()
   const service = SERVICE_OPTIONS.includes(query.service) ? query.service : ''
   const type = ['enquiry', 'academy', 'voucher'].includes(query.type) ? query.type : 'enquiry'
+
+  const { dish, guests, theme, extras } = query
+  const spread = useMemo(() => parseSpread({ dish, guests, theme, extras }), [dish, guests, theme, extras])
 
   return (
     <>
@@ -25,7 +30,7 @@ export default function Book() {
               </ol>
             </div>
             <div className="booking__forms">
-              <BookingForm initialService={service} initialType={type} />
+              <BookingForm initialService={service} initialType={type} spread={spread} />
               <div id="pay"><ReceiptForm /></div>
             </div>
           </div>

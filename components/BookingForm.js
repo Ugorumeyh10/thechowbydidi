@@ -7,7 +7,7 @@ import { prepareUpload } from '../lib/upload'
 const BUDGETS = ['Under ₦100,000', '₦100,000 – ₦300,000', '₦300,000 – ₦600,000', '₦600,000 – ₦1,000,000', '₦1,000,000+']
 const EMPTY_STYLE = { theme: '', venue: [], flowers: [], accessories: [], lighting: [] }
 
-export default function BookingForm({ initialService = '', initialType = 'enquiry' }) {
+export default function BookingForm({ initialService = '', initialType = 'enquiry', spread = null }) {
   const [f, setF] = useState({
     name: '', phone: '', email: '', service: initialService, date: '',
     guests: '', budget: '', notes: '', company: '', type: initialType,
@@ -19,6 +19,12 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
   // Next fills in ?service=… after the first render, so pick it up when it arrives.
   useEffect(() => { if (initialService) setF((s) => ({ ...s, service: initialService })) }, [initialService])
   useEffect(() => { setF((s) => ({ ...s, type: initialType })) }, [initialType])
+  // Choices made in the home page hero (already checked by parseSpread).
+  useEffect(() => {
+    if (!spread) return
+    setF((s) => ({ ...s, service: spread.service, guests: spread.guests, notes: spread.notes }))
+    setStyle(spread.style)
+  }, [spread])
   // Set in the browser, so a page built weeks ago never blocks the wrong dates.
   const [today, setToday] = useState('')
   const openedAt = useRef(0) // how long the form took is a spam check
@@ -43,9 +49,11 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
   })
 
   const deposit = useMemo(() => {
+    // A chosen dish has its own starting price, so don't show the service's.
+    if (spread && f.service === spread.service) return null
     const from = SERVICE_FROM[f.service]
     return from ? { from, dep: Math.round(from / 2) } : null
-  }, [f.service])
+  }, [f.service, spread])
 
   // Compile the chosen decor into a readable summary line.
   const styleSummary = () => {
@@ -133,7 +141,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
       </div>
       <div className="field"><label htmlFor="b-email">Email (optional)</label><input id="b-email" type="email" autoComplete="email" value={f.email} onChange={set('email')} placeholder="For your confirmation" /></div>
 
-      <details className="extra">
+      <details className="extra" open={spread ? true : undefined}>
         <summary>Add budget, notes and styling <span>Optional</span></summary>
         <div className="extra__body">
       <div className="field">

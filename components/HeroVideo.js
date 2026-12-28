@@ -7,6 +7,7 @@ import { waLink } from './Layout'
 // The first picture shows until it is ready. It never starts by itself for
 // visitors who have asked for less movement or less data.
 export default function HeroVideo() {
+  const section = useRef(null)
   const video = useRef(null)
   const [src, setSrc] = useState('')
   const [playing, setPlaying] = useState(false)
@@ -15,7 +16,11 @@ export default function HeroVideo() {
   const start = () => setSrc((s) => s || (window.matchMedia('(min-width: 880px)').matches ? '/media/hero.mp4' : '/media/hero-s.mp4'))
   useEffect(() => {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData
-    if (!calm) start()
+    if (calm || !section.current) return
+    // It sits below the first screen, so it loads only once it is scrolled into view.
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); start() } }, { threshold: 0.15 })
+    io.observe(section.current)
+    return () => io.disconnect()
   }, [])
   useEffect(() => { if (src) video.current?.play().catch(() => {}) }, [src])
 
@@ -26,10 +31,10 @@ export default function HeroVideo() {
   }
 
   return (
-    <section className="hero">
+    <section className="hero" ref={section}>
       <div className="wrap hero__in">
         <div className="hero__words">
-          <h1 className="display">Made to hit different</h1>
+          <h2 className="display">Made to hit different</h2>
           <p className="lead">Canapés, private dining and styled event tables, by Chef Blessing in Lagos.</p>
           <div className="hero__btns">
             <Link href="/book" className="btn btn--auto">Book your event</Link>
@@ -39,7 +44,7 @@ export default function HeroVideo() {
         <div className="hero__video">
           <picture>
             <source media="(min-width: 880px)" srcSet="/media/hero.webp" />
-            <img src="/media/hero-s.webp" width="720" height="1280" fetchPriority="high" alt="A Chowby Didi Haus table with whole fish, rigatoni and meatballs, a berry pastry and sliced beef" />
+            <img src="/media/hero-s.webp" width="720" height="1280" loading="lazy" alt="A Chowby Didi Haus table with whole fish, rigatoni and meatballs, a berry pastry and sliced beef" />
           </picture>
           <video ref={video} src={src || undefined} className={shown ? 'on' : ''} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1}
             onPlaying={() => { setPlaying(true); setShown(true) }} onPause={() => setPlaying(false)} />

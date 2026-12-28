@@ -1,0 +1,36 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { DISHES, SPREAD_EXTRAS, SPREAD_THEMES, clampGuests, parseSpread, spreadQuery, startingPrice } from '../lib/spread.js'
+import { ACCESSORIES, COLOR_THEMES, LIGHTING, SERVICE_OPTIONS } from '../lib/content.js'
+
+test('spread: every choice matches a real booking option', () => {
+  for (const d of DISHES) assert.ok(SERVICE_OPTIONS.includes(d.service), d.id)
+  for (const t of SPREAD_THEMES) assert.ok(COLOR_THEMES.some((c) => c.name === t.name), t.id)
+  const groups = { lighting: LIGHTING, accessories: ACCESSORIES }
+  for (const x of SPREAD_EXTRAS) if (x.group) assert.ok(groups[x.group].includes(x.value), x.id)
+})
+test('spread: choices reach the form unchanged', () => {
+  const s = parseSpread(spreadQuery({ dish: 'dinner', guests: 6, theme: 'blush', extras: ['flowers', 'candles', 'lamps'] }))
+  assert.equal(s.service, 'Private Dining')
+  assert.equal(s.guests, '6')
+  assert.equal(s.notes, 'Interested in: Private Dinner, with fresh flowers')
+  assert.equal(s.style.theme, 'Blush & Gold')
+  assert.deepEqual(s.style.lighting, ['Candles & candelabras'])
+  assert.deepEqual(s.style.accessories, ['Heat lamps'])
+})
+test('spread: an edited link cannot add its own text', () => {
+  assert.equal(parseSpread({ dish: '<script>' }), null)
+  assert.equal(parseSpread({ dish: ['dinner', 'fruit'] }), null)
+  const s = parseSpread({ dish: 'rice', guests: 'call 0800', theme: 'evil', extras: ['x'] })
+  assert.equal(s.guests, '2')
+  assert.equal(s.style.theme, '')
+  assert.equal(s.notes, 'Interested in: Fried Rice')
+})
+test('spread: guests and prices stay in range', () => {
+  const [dinner, fruit] = DISHES
+  assert.equal(clampGuests(dinner, 40), 12)
+  assert.equal(clampGuests(fruit, -3), 2)
+  assert.equal(startingPrice(dinner, 8), 400000)
+  assert.equal(startingPrice(fruit, 200), 120000)
+  assert.equal(startingPrice(DISHES[4], 20), null)
+})
