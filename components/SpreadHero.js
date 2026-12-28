@@ -1,7 +1,9 @@
 import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
+import PastaToss from './PastaToss'
 import SpreadPanel from './SpreadPanel'
 import { DISHES, SPREAD_THEMES, clampGuests, priceLabel, spreadQuery } from '../lib/spread'
+import { canToss } from '../lib/toss'
 
 const pic = (name) => `/media/dishes/${name}.webp`
 
@@ -68,6 +70,7 @@ export default function SpreadHero() {
               <div className={`spread__dish ${i === at ? 'on' : i === last ? 'gone' : ''}`}>
                 <img src={pic(d.id)} srcSet={`${pic(`${d.id}-640`)} 640w, ${pic(d.id)} ${d.size[0]}w`} sizes="(min-width: 1000px) 640px, 92vw"
                   width={d.size[0]} height={d.size[1]} alt={d.alt} draggable="false" fetchPriority={i === 0 ? 'high' : 'low'} />
+                {ready && i === at && canToss(d.id) && <img className="spread__empty" src={pic(`${d.id}-empty`)} alt="" draggable="false" />}
               </div>
               {d.bits.map(([name, x, y, w, depth]) => (
                 <div key={`${name}${x}`} className={`spread__bit ${i === at ? 'on' : ''}`} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, '--d': depth }}>
@@ -76,6 +79,7 @@ export default function SpreadHero() {
               ))}
             </div>
           ))}
+          <PastaToss id={dish.id} stage={stage} first={last < 0} />
         </div>
 
         <div className="spread__words">
