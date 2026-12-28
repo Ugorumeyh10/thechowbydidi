@@ -377,8 +377,8 @@ form.card { padding: clamp(20px, 3vw, 36px) !important; }
 .price-line { font-weight: 800; }
 .btn--plain { background: #fff; border-color: #fff; color: var(--grape); }
 .btn--plain:hover { background: var(--grape); border-color: var(--grape); color: #fff; }
-.star { background: #a83c0c; color: #fff; }
-.star :focus-visible { outline-color: #fff; }
+.star { background: var(--bg); color: var(--on); }
+.star :focus-visible { outline-color: currentColor; }
 .star__in { display: grid; gap: 32px; padding-top: clamp(28px, 5vw, 72px); padding-bottom: clamp(36px, 5vw, 72px); }
 .star .lead { margin: 16px 0; }
 .star .btn { margin-top: 24px; }

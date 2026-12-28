@@ -8,7 +8,8 @@ import { naira } from '../lib/content'
 import { DISHES, TABLES, bookHref } from '../lib/spread'
 
 const STAR = DISHES.find((d) => d.id === 'jollof')
-const PLATES = DISHES.filter((d) => d !== STAR)
+// Ordered so burgundy and pink cards alternate.
+const PLATES = ['fruit', 'dinner', 'penne', 'canape', 'rice'].map((id) => DISHES.find((d) => d.id === id))
 const price = (d) => (d.from ? `From ${naira(d.from)}${d.perHead ? ' per head' : ''}` : 'Price on request')
 const pic = (name) => `/media/dishes/${name}.webp`
 
@@ -22,7 +23,7 @@ export default function Menu() {
           <p className="lead">Starting points. Every spread is adjusted to your event and guest count.</p>
         </div>
 
-        <section className="star">
+        <section className="star" style={{ '--bg': STAR.bg, '--on': STAR.ink }}>
           <div className="wrap star__in">
             <div>
               <h2 className="h1">{STAR.name}</h2>
