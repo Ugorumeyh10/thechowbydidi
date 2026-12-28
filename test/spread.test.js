@@ -10,7 +10,7 @@ test('spread: every choice matches a real booking option', () => {
   for (const x of SPREAD_EXTRAS) if (x.group) assert.ok(groups[x.group].includes(x.value), x.id)
 })
 test('spread: choices reach the form unchanged', () => {
-  const s = parseSpread(spreadQuery({ dish: 'dinner', guests: 6, theme: 'blush', extras: ['flowers', 'candles', 'lamps'] }))
+  const s = parseSpread(spreadQuery({ dish: 'dinner', guests: 6, theme: 'blush-gold', extras: ['flowers', 'candles', 'lamps'] }))
   assert.equal(s.service, 'Private Dining')
   assert.equal(s.guests, '6')
   assert.equal(s.notes, 'Interested in: Private Dinner, with fresh flowers')
@@ -31,6 +31,13 @@ test('spread: a menu link picks the dish and leaves guests blank', () => {
   assert.equal(s.service, 'Celebration Boxes')
   assert.equal(s.guests, '')
   assert.equal(s.notes, 'Interested in: Celebration Box')
+})
+test('spread: a visitor\'s own colours reach the notes, and only as colour codes', () => {
+  const s = parseSpread(spreadQuery({ dish: 'fruit', guests: 20, theme: '', colors: ['#112233', '#AABBCC'] }))
+  assert.equal(s.style.theme, '')
+  assert.equal(s.notes, 'Interested in: Fruit Tablescape\nTable colours: main #112233, accent #AABBCC')
+  assert.equal(parseSpread({ dish: 'fruit', main: 'call me', accent: '112233' }).notes, 'Interested in: Fruit Tablescape')
+  assert.equal(new Set(SPREAD_THEMES.map((t) => t.id)).size, SPREAD_THEMES.length)
 })
 test('prices: no event starts below the minimum', () => {
   for (const d of [...DISHES, ...TABLES]) if (d.from && d.id !== 'box') assert.ok(startingPrice(d, 2) >= EVENT_MIN, d.id)

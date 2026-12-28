@@ -322,11 +322,11 @@ form.card { padding: clamp(20px, 3vw, 36px) !important; }
 .spread { --ease: cubic-bezier(.2, .8, .2, 1); position: relative; background: var(--bg); color: var(--on); padding-top: 76px; overflow: hidden; transition: background-color .8s var(--ease), color .5s; }
 .spread :focus-visible { outline-color: currentColor; }
 .spread__in { display: grid; gap: 18px; max-width: 1560px; margin: 0 auto; padding: 0 var(--gut) 40px; grid-template: "stage" "picks" "words" "panel" / minmax(0, 1fr); }
-.spread__stage { grid-area: stage; position: relative; height: clamp(180px, 100svh - 460px, 92vw); touch-action: pan-y; user-select: none; }
+.spread__stage { grid-area: stage; position: relative; container-type: size; height: clamp(180px, 100svh - 460px, 92vw); touch-action: pan-y; user-select: none; }
 .spread__dish { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: translateX(70%) rotate(80deg) scale(.7); transition: transform .95s var(--ease), opacity .45s, visibility 0s .9s; }
 .spread__dish.gone { transform: translateX(-70%) rotate(-80deg) scale(.7); }
 .spread__dish.on { opacity: 1; visibility: visible; transform: none; transition: transform .95s var(--ease), opacity .35s; }
-.spread__dish img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 26px 26px rgb(20 0 8 / .42)); }
+.spread__dish img { width: 88%; height: 88%; margin: 6%; object-fit: contain; filter: drop-shadow(0 26px 26px rgb(20 0 8 / .42)); }
 .spread__bit { position: absolute; opacity: 0; scale: .3; translate: calc(var(--px, 0) * var(--d) * 1px) calc(var(--py, 0) * var(--d) * 1px); transition: opacity .4s, scale .8s var(--ease), translate .3s ease-out; pointer-events: none; }
 .spread__bit.on { opacity: 1; scale: 1; transition-delay: .35s, .35s, 0s; }
 .spread__bit img { width: 100%; filter: drop-shadow(0 12px 12px rgb(20 0 8 / .4)); animation: spread-bob 7s ease-in-out infinite alternate; }
@@ -342,11 +342,52 @@ form.card { padding: clamp(20px, 3vw, 36px) !important; }
 .spread__picks button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border: 2px solid transparent; border-radius: 18px; background: rgb(255 255 255 / .13); color: inherit; font: 700 13px/1.2 var(--sans); cursor: pointer; }
 .spread__picks button[aria-pressed=true] { border-color: currentColor; }
 .spread__picks img { width: 58px; height: 58px; object-fit: contain; }
-.spread__panel { grid-area: panel; display: grid; gap: 20px; align-content: start; padding: 24px; border-radius: 26px; background: #fff; color: var(--grape); }
+.spread__space { grid-area: panel; perspective: 1100px; }
+.spread__panel { position: relative; display: grid; align-content: start; padding: 24px; border-radius: 26px; background: #fff; color: var(--grape); transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s ease-out;
+  box-shadow: 0 1px 0 #f1dcd4, 0 2px 0 #ead0c6, 0 3px 0 #e2c4b9, 0 4px 0 #dab8ac, 0 5px 0 #d1ac9f, 0 6px 0 #c8a092, 0 30px 50px -10px rgb(20 0 8 / .5); }
+.spread__panel::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(420px circle at var(--gx, 20%) var(--gy, 0%), rgb(246 191 174 / .38), transparent 70%); pointer-events: none; }
+.spread__panel > * { position: relative; }
+.spread__panel > h2, .spread__total { transform: translateZ(26px); }
+.spread__toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.spread__panel > h2 { font-size: 26px; }
+.spread__toggle svg { flex: none; width: 40px; height: 40px; padding: 9px; border-radius: 50%; background: var(--linen); box-shadow: inset 0 -3px 0 rgb(74 19 40 / .14), 0 3px 6px rgb(74 19 40 / .18); transition: transform .5s var(--ease); }
+.spread__fold { display: grid; grid-template-rows: 1fr; transform: translateZ(14px); transform-origin: 50% 0; transition: grid-template-rows .5s var(--ease), transform .5s var(--ease), opacity .35s, visibility 0s; }
+.spread__fold > div { display: grid; gap: 20px; min-height: 0; overflow: hidden; margin: 0 -8px; padding: 14px 8px 20px; }
+.spread__panel.is-open .spread__toggle svg { transform: rotate(180deg); }
+.spread__panel.is-shut .spread__fold { grid-template-rows: 0fr; transform: rotateX(-75deg); opacity: 0; visibility: hidden; transition: grid-template-rows .5s var(--ease), transform .5s var(--ease), opacity .35s, visibility 0s .5s; }
+.spread__panel.is-shut .spread__fold > div { padding-top: 0; padding-bottom: 0; }
+.spread__panel.is-shut .spread__total { margin-top: 14px; }
+@media (max-width: 999px) {
+  .spread__panel:not(.is-open) .spread__fold { grid-template-rows: 0fr; opacity: 0; visibility: hidden; }
+  .spread__panel:not(.is-open) .spread__fold > div { padding-top: 0; padding-bottom: 0; }
+  .spread__panel:not(.is-open) .spread__total { margin-top: 14px; }
+}
+@media (min-width: 1000px) { .spread__panel:not(.is-shut) .spread__toggle svg { transform: rotate(180deg); } }
+.spread__panel .btn { margin-top: 18px; transform: translateZ(34px); box-shadow: 0 5px 0 #8f1c26, 0 12px 18px rgb(74 19 40 / .3); transition: transform .12s, box-shadow .12s, background .15s; }
+.spread__panel .btn:active { transform: translateZ(34px) translateY(4px); box-shadow: 0 1px 0 #8f1c26, 0 4px 8px rgb(74 19 40 / .3); }
+
+/* Colours: round pots of paint, and two that open the device's own colour picker */
+.spread__name { font-weight: 600; color: var(--soft); }
+.spread__discs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; justify-items: center; }
+.spread__discs label, .spread__mix label { position: relative; cursor: pointer; }
+.spread__discs label { display: grid; place-items: center; width: 44px; height: 44px; }
+.spread__discs input, .spread__mix input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.spread__discs i, .spread__mix i { pointer-events: none; display: block; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / .75), transparent 38%), linear-gradient(115deg, var(--a) 50%, var(--b) 50%); box-shadow: inset 0 -4px 6px rgb(0 0 0 / .28), inset 0 0 0 1px rgb(74 19 40 / .2), 0 4px 7px rgb(74 19 40 / .32); transition: transform .25s var(--ease), box-shadow .25s; }
+.spread__discs label:hover i { transform: translateY(-3px); }
+.spread__discs input:checked + i { transform: translateY(-3px) scale(1.08); box-shadow: inset 0 -4px 6px rgb(0 0 0 / .28), 0 0 0 3px #fff, 0 0 0 5px var(--grape), 0 9px 12px rgb(74 19 40 / .35); }
+.spread__discs input:focus-visible + i, .spread__mix input:focus-visible + i { outline: 3px solid var(--melon); outline-offset: 5px; }
+.spread__mix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.spread__mix label { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 10px; border-radius: 16px; background: var(--linen); box-shadow: inset 0 2px 4px rgb(74 19 40 / .1); }
+.spread__mix i { flex: none; width: 38px; height: 38px; }
+.spread__mix label:hover i { transform: scale(1.1) rotate(-12deg); }
+.spread__mix span { font-weight: 700; font-size: 14px; line-height: 1.2; }
+.spread__mix small { display: block; font-weight: 500; font-size: 13px; color: var(--soft); }
+/* The picked colours, as a charger plate under the dish */
+.spread__charger { position: absolute; left: 50%; top: 50%; width: min(100cqw, 100cqh); aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: radial-gradient(circle at 32% 24%, rgb(255 255 255 / .34), transparent 46%), var(--a); border: clamp(5px, 1vw, 11px) solid var(--b); box-shadow: inset 0 0 0 2px rgb(0 0 0 / .14), inset 0 -14px 30px rgb(0 0 0 / .3), 0 22px 34px rgb(20 0 8 / .42); transition: background-color .45s, border-color .45s; }
 .spread__panel fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .spread__panel legend { padding: 0; margin-bottom: 9px; font-weight: 800; }
 .spread__step { display: flex; align-items: center; gap: 8px; }
-.spread__step button { width: 46px; height: 46px; padding: 0; border: 2px solid var(--grape); border-radius: 50%; background: none; color: inherit; font: 700 22px/1 var(--sans); cursor: pointer; }
+.spread__step button { width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--linen); box-shadow: inset 0 -3px 0 rgb(74 19 40 / .16), 0 4px 7px rgb(74 19 40 / .22); color: inherit; font: 700 22px/1 var(--sans); cursor: pointer; }
 .spread__step input { width: 76px; height: 46px; border: 0; background: none; color: inherit; text-align: center; font: 800 24px var(--sans); }
 .spread__row { display: flex; flex-wrap: wrap; gap: 8px; }
 .spread__row label { position: relative; }
@@ -354,7 +395,6 @@ form.card { padding: clamp(20px, 3vw, 36px) !important; }
 .spread__row span { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 15px; border: 2px solid transparent; border-radius: 99px; background: var(--linen); font-weight: 700; font-size: 15px; }
 .spread__row input:checked + span { border-color: var(--grape); background: var(--grapefruit); }
 .spread__row input:focus-visible + span { outline: 3px solid var(--melon); outline-offset: 2px; }
-.spread__row i { width: 18px; height: 18px; border: 1px solid rgb(74 19 40 / .33); border-radius: 50%; }
 .spread__total { padding-top: 16px; border-top: 1px solid var(--line); }
 .spread__total strong { display: block; font: 400 32px/1.1 'Yeseva One', Mulish, serif; }
 .spread__total small { font-size: 14px; color: var(--soft); }
@@ -369,7 +409,7 @@ form.card { padding: clamp(20px, 3vw, 36px) !important; }
   .spread__picks { align-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spread, .spread__dish, .spread__bit { transition: none !important; }
+  .spread, .spread__dish, .spread__bit, .spread__panel, .spread__fold, .spread__toggle svg, .spread__discs i, .spread__mix i, .spread__charger { transition: none !important; }
   .spread__bit img, .spread__swap { animation: none; }
 }
 

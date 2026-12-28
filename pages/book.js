@@ -12,8 +12,8 @@ export default function Book() {
   const service = SERVICE_OPTIONS.includes(query.service) ? query.service : ''
   const type = ['enquiry', 'academy', 'voucher'].includes(query.type) ? query.type : 'enquiry'
 
-  const { dish, guests, theme, extras } = query
-  const spread = useMemo(() => parseSpread({ dish, guests, theme, extras }), [dish, guests, theme, extras])
+  const { dish, guests, theme, main, accent, extras } = query
+  const spread = useMemo(() => parseSpread({ dish, guests, theme, main, accent, extras }), [dish, guests, theme, main, accent, extras])
 
   return (
     <>
