@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { waLink } from './Layout'
 
-// The video plays as filmed: whole on wide screens, full-screen on phones.
+// The video fills the right side on wide screens (cut square, following each dish)
+// and the whole screen on phones (upright, as filmed).
 // The first picture shows until it is ready. It never starts by itself for
 // visitors who have asked for less movement or less data.
 export default function HeroVideo() {
