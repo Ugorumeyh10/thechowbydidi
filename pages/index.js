@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import Layout, { waLink } from '../components/Layout'
+import Layout from '../components/Layout'
 import Invite from '../components/Invite'
-import HeroVideo from '../components/HeroVideo'
+import TableWalk from '../components/TableWalk'
 import Photo from '../components/Photo'
 import Seo, { SITE } from '../components/Seo'
 import { SERVICES, naira } from '../lib/content'
@@ -21,19 +21,7 @@ export default function Home() {
         }) }} />
       </Seo>
       <Layout>
-        <section className="hero">
-          <div className="wrap hero__in">
-            <div className="hero__text">
-              <h1 className="display">Made to hit different</h1>
-              <p className="lead">Canapés, private dining and styled event tables, by Chef Blessing in Lagos.</p>
-              <div className="hero__btns">
-                <Link href="/book" className="btn btn--auto">Book your event</Link>
-                <a href={waLink('Hi Chowby Didi Haus! I found you on your website (Home page) and would like to enquire.')} className="btn btn--ghost btn--auto" target="_blank" rel="noopener">Ask on WhatsApp</a>
-              </div>
-            </div>
-            <HeroVideo alt="Festive table with whole roast fish, rigatoni and meatballs, oranges, red berries and greenery" />
-          </div>
-        </section>
+        <TableWalk />
 
         <section className="wrap block">
           <h2 className="h2">What we can bring to your table</h2>

@@ -54,7 +54,7 @@ export default function Layout({ children }) {
   return (
     <div className="app">
       <a className="skip" href="#main">Skip to content</a>
-      <header className={`appbar ${pathname === '/' || pathname === '/ebooks' ? 'appbar--pool' : ''}`}>
+      <header className={`appbar ${pathname === '/' || pathname === '/ebooks' ? 'appbar--tint' : ''}`}>
         <div className="wrap appbar__in">
           <Link href="/" className="appbar__logo">Chowby Didi Haus</Link>
           <nav className="appbar__links" aria-label="Main">
