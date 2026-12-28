@@ -51,3 +51,8 @@ test('spam: fictional numbers and instant forms are stopped, real ones pass', ()
   assert.equal(S.filledTooFast(undefined), true)
   assert.equal(S.filledTooFast(9000), false)
 })
+test('database: certificate checks are always strict', () => {
+  assert.equal(S.strictSsl('postgres://u:p@h/db?sslmode=require&x=1'), 'postgres://u:p@h/db?sslmode=verify-full&x=1')
+  assert.equal(S.strictSsl('postgres://u:p@h/db?a=1&sslmode=prefer'), 'postgres://u:p@h/db?a=1&sslmode=verify-full')
+  assert.equal(S.strictSsl('postgres://u:p@localhost/db'), 'postgres://u:p@localhost/db')
+})

@@ -56,7 +56,6 @@ Public:
 - `POST /api/enquiry` — bookings, academy enrolments, voucher requests (`type` field)
 - `POST /api/receipt` — bank-transfer receipt upload (validated by magic bytes)
 - `POST /api/newsletter` — mailing-list signup
-- `GET  /api/contact` — contact details
 
 Admin (bearer token):
 - `GET/PATCH /api/admin/enquiries` — list / update status (`contacted`/`booked`/`closed`)

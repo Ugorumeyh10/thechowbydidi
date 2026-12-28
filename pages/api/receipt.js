@@ -3,7 +3,7 @@
 // emails it to Didi, and confirms to the customer.
 
 import { saveReceipt } from '../../lib/db'
-import { sendMail, emailConfigured } from '../../lib/mailer'
+import { sendEach, emailConfigured } from '../../lib/mailer'
 import { notifyTeam } from '../../lib/notify'
 import { randomBytes } from 'crypto'
 import {
@@ -71,10 +71,9 @@ export default async function handler(req, res) {
     await notifyTeam(`💸 New payment receipt — ${name}${amount ? ' · ' + amount : ''}${reference ? ' · ref ' + reference : ''} (${receipt.id})`)
 
     // Email is best-effort — must NEVER fail the receipt upload.
-    try {
     if (emailConfigured()) {
-      // Notify Didi with the receipt attached
-      await sendMail({
+      await sendEach(receipt.id, {
+        team: {
         to: process.env.DIDI_EMAIL || 'chef@chowbydidihaus.com',
         subject: `Payment receipt: ${receipt.amount || 'transfer'} — ${name}`,
         html: `
@@ -92,11 +91,9 @@ export default async function handler(req, res) {
           </div>
         `,
         attachments: [{ filename: receipt.fileName, content: receipt.fileData }],
-      })
-
-      // Confirm to the customer if they gave an email
-      if (receipt.email) {
-        await sendMail({
+        },
+        // Only if they gave us an email address.
+        customer: receipt.email && {
           to: receipt.email,
           subject: `We received your payment receipt — ${receipt.id}`,
           html: `
@@ -109,11 +106,8 @@ export default async function handler(req, res) {
               <p style="line-height:1.8;color:rgba(26,26,26,0.65);margin-top:16px;font-style:italic;">With love,<br/>Chef Didi &amp; the Chowby Didi Haus team</p>
             </div>
           `,
-        })
-      }
-    }
-    } catch (mailErr) {
-      console.error('Email send failed (receipt was saved):', mailErr?.message)
+        },
+      })
     }
 
     return res.status(200).json({

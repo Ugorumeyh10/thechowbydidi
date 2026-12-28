@@ -3,7 +3,7 @@
 // Also handles academy enrolments and gift-voucher requests via `type`.
 
 import { saveEnquiry } from '../../lib/db'
-import { sendMail, emailConfigured } from '../../lib/mailer'
+import { sendEach, emailConfigured } from '../../lib/mailer'
 import { notifyTeam } from '../../lib/notify'
 import { randomBytes } from 'crypto'
 import {
@@ -89,10 +89,9 @@ export default async function handler(req, res) {
     await notifyTeam(`🍽️ New ${kind} — ${name} · ${service} · ${phone}${email ? ' · ' + email : ''} (ref ${enquiryData.id})`)
 
     // ── Email notifications (best-effort — must NEVER fail the booking)
-    try {
     if (emailConfigured()) {
-      // Notify Didi
-      await sendMail({
+      await sendEach(enquiryData.id, {
+        team: {
         to: process.env.DIDI_EMAIL || 'chef@chowbydidihaus.com',
         subject: `New Enquiry: ${service} — ${name}`,
         html: `
@@ -115,11 +114,9 @@ export default async function handler(req, res) {
           </div>
         `,
         attachments: inspirationAttachment,
-      })
-
-      // Send confirmation to client — only if they gave us an email address.
-      if (email) {
-      await sendMail({
+        },
+        // Only if they gave us an email address.
+        customer: email && {
         to: email,
         subject: `We received your enquiry — ${enquiryData.id}`,
         html: `
@@ -132,11 +129,8 @@ export default async function handler(req, res) {
             <p style="line-height:1.8;color:rgba(26,26,26,0.65);margin-top:16px;font-style:italic;">With love,<br/>Chef Didi &amp; the Chowby Didi Haus team</p>
           </div>
         `
+        },
       })
-      }
-    }
-    } catch (mailErr) {
-      console.error('Email send failed (enquiry was saved):', mailErr?.message)
     }
 
     return res.status(200).json({

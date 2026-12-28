@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { SERVICE_OPTIONS, SERVICE_FROM, naira, COLOR_THEMES, FLOWERS, ACCESSORIES, LIGHTING, VENUES, PRESETS } from '../lib/content'
+import Link from 'next/link'
 import { waLink } from './Layout'
 import { prepareUpload } from '../lib/upload'
 
@@ -250,7 +251,7 @@ export default function BookingForm({ initialService = '', initialType = 'enquir
           </button>
           <a className="btn btn--wa" style={{ marginTop: 10 }} href={waLink(waMessage)} target="_blank" rel="noopener">Or book on WhatsApp</a>
           <p role="status" className={`note ${status.state === 'err' ? 'msg-err' : ''}`}>{status.msg}</p>
-          <p className="note">We reply within 24 hours. A 50% deposit holds your date, and deposits are non-refundable.</p>
+          <p className="note">We reply within 24 hours. A 50% deposit holds your date, and deposits are non-refundable. See <Link href="/privacy" className="link">how we use your details</Link>.</p>
         </>
       )}
     </form>

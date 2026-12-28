@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { prepareUpload } from '../lib/upload'
 
 const BANK = {
@@ -79,6 +80,7 @@ export default function ReceiptForm() {
         {status.state === 'loading' ? 'Uploading…' : 'Upload receipt'}
       </button>
       <p role="status" className={`note ${status.state === 'ok' ? 'msg-ok' : status.state === 'err' ? 'msg-err' : ''}`}>{status.msg}</p>
+      <p className="note">See <Link href="/privacy" className="link">how we use your details</Link>.</p>
       </form>
     </details>
   )

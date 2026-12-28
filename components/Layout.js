@@ -149,7 +149,7 @@ function Footer({ pathname }) {
             <div>Lagos, Nigeria</div>
           </div>
         </div>
-        <div className="foot__bottom">© {new Date().getFullYear()} Chowby Didi Haus</div>
+        <div className="foot__bottom">© {new Date().getFullYear()} Chowby Didi Haus · <Link href="/privacy">Privacy</Link></div>
       </div>
     </footer>
   )
