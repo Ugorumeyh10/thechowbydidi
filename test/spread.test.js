@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DISHES, TABLES, SPREAD_EXTRAS, SPREAD_THEMES, clampGuests, parseSpread, spreadQuery, startingPrice } from '../lib/spread.js'
-import { ACCESSORIES, COLOR_THEMES, LIGHTING, SERVICE_OPTIONS } from '../lib/content.js'
+import { ACCESSORIES, COLOR_THEMES, EVENT_MIN, LIGHTING, SERVICES, SERVICE_OPTIONS } from '../lib/content.js'
 
 test('spread: every choice matches a real booking option', () => {
   for (const d of [...DISHES, ...TABLES]) assert.ok(SERVICE_OPTIONS.includes(d.service), d.id)
@@ -32,11 +32,17 @@ test('spread: a menu link picks the dish and leaves guests blank', () => {
   assert.equal(s.guests, '')
   assert.equal(s.notes, 'Interested in: Celebration Box')
 })
+test('prices: no event starts below the minimum', () => {
+  for (const d of [...DISHES, ...TABLES]) if (d.from && d.id !== 'box') assert.ok(startingPrice(d, 2) >= EVENT_MIN, d.id)
+  for (const s of SERVICES) if (s.name !== 'Celebration Boxes') assert.ok(s.from >= EVENT_MIN, s.name)
+})
 test('spread: guests and prices stay in range', () => {
   const [dinner, fruit] = DISHES
   assert.equal(clampGuests(dinner, 40), 12)
   assert.equal(clampGuests(fruit, -3), 2)
   assert.equal(startingPrice(dinner, 8), 400000)
-  assert.equal(startingPrice(fruit, 200), 120000)
+  assert.equal(startingPrice(fruit, 200), 400000)
+  assert.equal(startingPrice(dinner, 2), 400000) // the minimum
+  assert.equal(startingPrice(dinner, 12), 600000)
   assert.equal(startingPrice(DISHES.find((d) => d.id === 'rice'), 20), null)
 })

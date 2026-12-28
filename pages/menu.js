@@ -4,13 +4,11 @@ import Invite from '../components/Invite'
 import Clip from '../components/Clip'
 import Photo, { posterFor } from '../components/Photo'
 import Seo from '../components/Seo'
-import { naira } from '../lib/content'
-import { DISHES, TABLES, bookHref } from '../lib/spread'
+import { DISHES, TABLES, bookHref, priceLabel } from '../lib/spread'
 
 const STAR = DISHES.find((d) => d.id === 'jollof')
 // Ordered so burgundy and pink cards alternate.
 const PLATES = ['fruit', 'dinner', 'penne', 'canape', 'rice'].map((id) => DISHES.find((d) => d.id === id))
-const price = (d) => (d.from ? `From ${naira(d.from)}${d.perHead ? ' per head' : ''}` : 'Price on request')
 const pic = (name) => `/media/dishes/${name}.webp`
 
 export default function Menu() {
@@ -28,7 +26,7 @@ export default function Menu() {
             <div>
               <h2 className="h1">{STAR.name}</h2>
               <p className="lead">{STAR.text}</p>
-              <p className="price-line">{price(STAR)}</p>
+              <p className="price-line">{priceLabel(STAR)}</p>
               <Link href={bookHref(STAR.id)} className="btn btn--plain btn--auto">Book {STAR.name}</Link>
             </div>
             <div className="star__pics">
@@ -49,7 +47,7 @@ export default function Menu() {
                 <div>
                   <h3 className="h3">{d.name}</h3>
                   <p>{d.text}</p>
-                  <p className="price-line">{price(d)}</p>
+                  <p className="price-line">{priceLabel(d)}</p>
                 </div>
                 <Link href={bookHref(d.id)} className="btn btn--plain">Book {d.name}</Link>
               </article>
@@ -65,7 +63,7 @@ export default function Menu() {
                 <Photo src={d.img} alt={d.alt} sizes="(min-width: 720px) 380px, 90vw" />
                 <h3 className="h3">{d.name}</h3>
                 <p>{d.text}</p>
-                <p className="price-line">{price(d)}</p>
+                <p className="price-line">{priceLabel(d)}</p>
                 <Link href={bookHref(d.id)} className="btn">Book {d.name}</Link>
               </article>
             ))}

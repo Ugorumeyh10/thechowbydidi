@@ -1,7 +1,7 @@
 import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
 import { COLOR_THEMES, naira } from '../lib/content'
-import { DISHES, SPREAD_EXTRAS, SPREAD_THEMES, clampGuests, spreadQuery, startingPrice } from '../lib/spread'
+import { DISHES, SPREAD_EXTRAS, SPREAD_THEMES, clampGuests, priceLabel, spreadQuery, startingPrice } from '../lib/spread'
 
 const pic = (name) => `/media/dishes/${name}.webp`
 const swatch = (name) => {
@@ -87,7 +87,7 @@ export default function SpreadHero() {
           <div className="spread__swap" key={dish.id} aria-live="polite">
             <h2 className="display">{dish.name}</h2>
             <p className="lead">{dish.text}</p>
-            <p className="spread__cost">{dish.from ? `From ${naira(dish.from)}${dish.perHead ? ' per head' : ''}` : 'Price on request'}</p>
+            <p className="spread__cost">{priceLabel(dish)}</p>
           </div>
         </div>
 
@@ -129,7 +129,7 @@ export default function SpreadHero() {
           </fieldset>
           <div className="spread__total" aria-live="polite">
             <strong>{price ? `From ${naira(price)}` : 'Price on request'}</strong>
-            <small>{dish.perHead ? `${naira(dish.from)} per head for ${count} guests. Styling and extras are quoted.`
+            <small>{dish.perHead ? `${naira(dish.from)} per head for ${count} guests${count * dish.from < dish.min ? `, with a ${naira(dish.min)} minimum` : ''}. Styling and extras are quoted.`
               : `${price ? 'Starting price. ' : ''}We quote for ${count} guests, styling and extras.`}</small>
           </div>
           <button type="submit" className="btn">Request this spread</button>
