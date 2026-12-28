@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Layout from '../components/Layout'
 import Invite from '../components/Invite'
-import TableWalk from '../components/TableWalk'
+import HeroVideo from '../components/HeroVideo'
 import Photo from '../components/Photo'
 import Seo, { SITE } from '../components/Seo'
 import { SERVICES, naira } from '../lib/content'
@@ -21,7 +21,7 @@ export default function Home() {
         }) }} />
       </Seo>
       <Layout>
-        <TableWalk />
+        <HeroVideo />
 
         <section className="wrap block">
           <h2 className="h2">What we can bring to your table</h2>
