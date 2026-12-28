@@ -322,7 +322,7 @@ form.card { padding: clamp(20px, 3vw, 36px) !important; }
 .spread { --ease: cubic-bezier(.2, .8, .2, 1); position: relative; background: var(--bg); color: var(--on); padding-top: 76px; overflow: hidden; transition: background-color .8s var(--ease), color .5s; }
 .spread :focus-visible { outline-color: currentColor; }
 .spread__in { display: grid; gap: 18px; max-width: 1560px; margin: 0 auto; padding: 0 var(--gut) 40px; grid-template: "stage" "picks" "words" "panel" / minmax(0, 1fr); }
-.spread__stage { grid-area: stage; position: relative; height: min(92vw, 38svh); touch-action: pan-y; user-select: none; }
+.spread__stage { grid-area: stage; position: relative; height: clamp(180px, 100svh - 460px, 92vw); touch-action: pan-y; user-select: none; }
 .spread__dish { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: translateX(70%) rotate(80deg) scale(.7); transition: transform .95s var(--ease), opacity .45s, visibility 0s .9s; }
 .spread__dish.gone { transform: translateX(-70%) rotate(-80deg) scale(.7); }
 .spread__dish.on { opacity: 1; visibility: visible; transform: none; transition: transform .95s var(--ease), opacity .35s; }

@@ -32,5 +32,5 @@ test('spread: guests and prices stay in range', () => {
   assert.equal(clampGuests(fruit, -3), 2)
   assert.equal(startingPrice(dinner, 8), 400000)
   assert.equal(startingPrice(fruit, 200), 120000)
-  assert.equal(startingPrice(DISHES[4], 20), null)
+  assert.equal(startingPrice(DISHES.find((d) => d.id === 'rice'), 20), null)
 })

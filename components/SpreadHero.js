@@ -74,7 +74,7 @@ export default function SpreadHero() {
                   width={d.size[0]} height={d.size[1]} alt={d.alt} draggable="false" fetchPriority={i === 0 ? 'high' : 'low'} />
               </div>
               {d.bits.map(([name, x, y, w, depth]) => (
-                <div key={name} className={`spread__bit ${i === at ? 'on' : ''}`} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, '--d': depth }}>
+                <div key={`${name}${x}`} className={`spread__bit ${i === at ? 'on' : ''}`} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, '--d': depth }}>
                   <img src={pic(name)} alt="" draggable="false" />
                 </div>
               ))}
