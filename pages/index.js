@@ -52,7 +52,7 @@ export default function Home() {
           <div className="wrap block evening__in">
             <div>
               <h2 className="h2">Lit, styled and ready before your guests arrive</h2>
-              <p className="lead">Tiered displays, fresh flowers, candles and heat lamps. We set the whole table, not just the food.</p>
+              <p className="lead">Roasts, pasta, citrus and candlelight. We set the whole table, not just the food.</p>
               <Link href="/gallery" className="link">See more tables in the gallery</Link>
             </div>
             <div className="evening__pics">
