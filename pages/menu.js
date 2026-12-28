@@ -1,30 +1,75 @@
+import Link from 'next/link'
 import Layout from '../components/Layout'
 import Invite from '../components/Invite'
-import Photo from '../components/Photo'
+import Clip from '../components/Clip'
+import Photo, { posterFor } from '../components/Photo'
 import Seo from '../components/Seo'
-import { MENU } from '../lib/content'
+import { naira } from '../lib/content'
+import { DISHES, TABLES, bookHref } from '../lib/spread'
+
+const STAR = DISHES.find((d) => d.id === 'jollof')
+const PLATES = DISHES.filter((d) => d !== STAR)
+const price = (d) => (d.from ? `From ${naira(d.from)}${d.perHead ? ' per head' : ''}` : 'Price on request')
+const pic = (name) => `/media/dishes/${name}.webp`
 
 export default function Menu() {
   return (
     <>
-      <Seo title="Menu · Chowby Didi Haus" description="Signature canapés, grazing tables, fruit tablescapes and private dining menus from Chowby Didi Haus." />
+      <Seo title="Menu · Chowby Didi Haus" description="Smoky jollof, penne, canapés, grazing tables, fruit tablescapes and private dining from Chowby Didi Haus in Lagos." />
       <Layout>
         <div className="wrap head">
           <h1 className="h1">Menu</h1>
           <p className="lead">Starting points. Every spread is adjusted to your event and guest count.</p>
         </div>
-        <div className="wrap side" style={{ paddingBottom: 'var(--gap)' }}>
-          <div className="side__pic"><Photo priority src="/media/img1.jpg" alt="Round wooden tray of spring rolls and orange slices" sizes="(min-width: 880px) 460px, 300px" /></div>
-          <ul className="list">
-            {MENU.map((m) => (
-              <li key={m.name} className="list__row">
-                <h2 className="h3">{m.name}</h2>
-                <p>{m.meta}</p>
-                <div className="price">{m.price}</div>
-              </li>
+
+        <section className="star">
+          <div className="wrap star__in">
+            <div>
+              <h2 className="h1">{STAR.name}</h2>
+              <p className="lead">{STAR.text}</p>
+              <p className="price-line">{price(STAR)}</p>
+              <Link href={bookHref(STAR.id)} className="btn btn--plain btn--auto">Book {STAR.name}</Link>
+            </div>
+            <div className="star__pics">
+              <Photo priority src="/media/jollof_plate.jpg" alt="Jollof rice with glazed roast chicken, fried plantain and green chilli on a white plate" sizes="(min-width: 880px) 400px, 56vw" />
+              <Clip src="/media/jollof_pan.mp4" poster={posterFor('/media/jollof_pan_poster.jpg')} label="Close view moving across the jollof, chicken and plantain" />
+            </div>
+          </div>
+        </section>
+
+        <section className="wrap block" aria-labelledby="plates">
+          <h2 className="h2" id="plates">Plates and platters</h2>
+          <div className="plates" style={{ marginTop: 'clamp(28px, 4vw, 48px)' }}>
+            {PLATES.map((d) => (
+              <article key={d.id} className="plate" style={{ '--bg': d.bg, '--on': d.ink }}>
+                <div className="plate__pic">
+                  <img src={pic(d.id)} srcSet={`${pic(`${d.id}-640`)} 640w, ${pic(d.id)} ${d.size[0]}w`} sizes="(min-width: 720px) 420px, 90vw" width={d.size[0]} height={d.size[1]} alt={d.alt} loading="lazy" />
+                </div>
+                <div>
+                  <h3 className="h3">{d.name}</h3>
+                  <p>{d.text}</p>
+                  <p className="price-line">{price(d)}</p>
+                </div>
+                <Link href={bookHref(d.id)} className="btn btn--plain">Book {d.name}</Link>
+              </article>
             ))}
-          </ul>
-        </div>
+          </div>
+        </section>
+
+        <section className="wrap" style={{ paddingBottom: 'var(--gap)' }} aria-labelledby="tables">
+          <h2 className="h2" id="tables">Tables and boxes</h2>
+          <div className="tables">
+            {TABLES.map((d) => (
+              <article key={d.id}>
+                <Photo src={d.img} alt={d.alt} sizes="(min-width: 720px) 380px, 90vw" />
+                <h3 className="h3">{d.name}</h3>
+                <p>{d.text}</p>
+                <p className="price-line">{price(d)}</p>
+                <Link href={bookHref(d.id)} className="btn">Book {d.name}</Link>
+              </article>
+            ))}
+          </div>
+        </section>
         <Invite />
       </Layout>
     </>

@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { DISHES, SPREAD_EXTRAS, SPREAD_THEMES, clampGuests, parseSpread, spreadQuery, startingPrice } from '../lib/spread.js'
+import { DISHES, TABLES, SPREAD_EXTRAS, SPREAD_THEMES, clampGuests, parseSpread, spreadQuery, startingPrice } from '../lib/spread.js'
 import { ACCESSORIES, COLOR_THEMES, LIGHTING, SERVICE_OPTIONS } from '../lib/content.js'
 
 test('spread: every choice matches a real booking option', () => {
-  for (const d of DISHES) assert.ok(SERVICE_OPTIONS.includes(d.service), d.id)
+  for (const d of [...DISHES, ...TABLES]) assert.ok(SERVICE_OPTIONS.includes(d.service), d.id)
   for (const t of SPREAD_THEMES) assert.ok(COLOR_THEMES.some((c) => c.name === t.name), t.id)
   const groups = { lighting: LIGHTING, accessories: ACCESSORIES }
   for (const x of SPREAD_EXTRAS) if (x.group) assert.ok(groups[x.group].includes(x.value), x.id)
@@ -25,6 +25,12 @@ test('spread: an edited link cannot add its own text', () => {
   assert.equal(s.guests, '2')
   assert.equal(s.style.theme, '')
   assert.equal(s.notes, 'Interested in: Fried Rice')
+})
+test('spread: a menu link picks the dish and leaves guests blank', () => {
+  const s = parseSpread({ dish: 'box' })
+  assert.equal(s.service, 'Celebration Boxes')
+  assert.equal(s.guests, '')
+  assert.equal(s.notes, 'Interested in: Celebration Box')
 })
 test('spread: guests and prices stay in range', () => {
   const [dinner, fruit] = DISHES
