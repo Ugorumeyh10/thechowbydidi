@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { canToss, toss } from '../lib/toss'
+import { canToss, toss, tossLabel } from '../lib/toss'
 
 const pic = (name) => `/media/dishes/${name}.webp`
 const load = (src) => { const img = new Image(); img.src = src; return img.decode().then(() => img) }
 
-// Sits over the hero plate. Plays once when a pasta dish arrives, and again from
+// Sits over the hero plate. Plays once when a dish arrives, and again from
 // its button. Visitors who ask for less movement or less data just see the dish.
-export default function PastaToss({ id, stage, first }) {
+export default function DishToss({ id, stage, first }) {
   const canvas = useRef(null)
   const stop = useRef(null)
   const [sheet, setSheet] = useState(null) // { id, img }
@@ -26,18 +26,15 @@ export default function PastaToss({ id, stage, first }) {
     if (!plate || stop.current) return
     setBusy(true)
     stop.current = toss({
-      id, canvas: canvas.current, sheet: img, plate: plate.querySelector('img'),
+      id, canvas: canvas.current, sheet: img, plate: plate.querySelector('.spread__photo'),
       onLift: () => { stage.current.dataset.toss = 'air' },
       onLand: () => {
         const c = stage.current?.querySelector('.spread__charger')
         c?.animate?.([{ scale: 1 }, { scale: 1.006 }, { scale: 1 }], 120)
       },
-      onDone: () => {
-        // Bring the photo back under the landed pieces, then clear them.
-        if (stage.current) stage.current.dataset.toss = 'landed'
-        const t = setTimeout(finish, 260)
-        stop.current = () => clearTimeout(t)
-      },
+      // The photo comes back under the last pieces as they land.
+      onReveal: () => { if (stage.current) stage.current.dataset.toss = 'landed' },
+      onDone: finish,
     })
   }, [id, stage, finish])
 
@@ -63,7 +60,7 @@ export default function PastaToss({ id, stage, first }) {
       <canvas ref={canvas} className="spread__air" aria-hidden="true" />
       {sheet?.id === id && (
         <button type="button" className="spread__toss" disabled={busy} onPointerDown={(e) => e.stopPropagation()} onClick={() => play(sheet.img)}>
-          Toss the pasta
+          {tossLabel(id)}
         </button>
       )}
     </>

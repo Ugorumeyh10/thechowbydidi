@@ -454,11 +454,12 @@ form.card { padding: clamp(20px, 3vw, 36px) !important; }
 .gallery__post span { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 99px; background: rgb(74 19 40 / .88); color: #fff; font: 700 13px/1 var(--sans); }
 .gallery__post:hover span { background: var(--melon); }
 
-/* Tossing the pasta: the photo gives way to an empty plate while the pieces fly */
+/* Tossing the dish: the photo gives way to an empty plate while the pieces fly */
+.spread__dish .spread__photo { position: relative; z-index: 1; }
 .spread__dish .spread__empty { position: absolute; inset: 0; opacity: 0; }
-.spread__stage[data-toss=air] .spread__dish.on img:first-child { opacity: 0; transition: opacity .16s; }
-.spread__stage[data-toss=air] .spread__empty { opacity: 1; }
-.spread__stage[data-toss=landed] .spread__dish.on img:first-child { transition: opacity .22s; }
+.spread__stage[data-toss] .spread__empty { opacity: 1; }
+.spread__stage[data-toss=air] .spread__dish.on .spread__photo { opacity: 0; transition: opacity .16s; }
+.spread__stage[data-toss=landed] .spread__dish.on .spread__photo { transition: opacity .4s; }
 .spread__air { position: absolute; left: -40%; top: -30%; width: 180%; height: 160%; z-index: 3; pointer-events: none; }
 .spread__toss { position: absolute; z-index: 4; left: 50%; bottom: -6px; translate: -50% 0; min-height: 44px; padding: 10px 20px; border: 0; border-radius: 99px; background: #fff; color: var(--grape); font: 700 15px/1.2 var(--sans); box-shadow: 0 4px 0 #e2c4b9, 0 10px 18px rgb(20 0 8 / .35); cursor: pointer; transition: opacity .2s, transform .12s; }
 .spread__toss:active { transform: translateY(3px); }
