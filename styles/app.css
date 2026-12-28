@@ -113,7 +113,8 @@ picture { display: block; }
   .hero__words .display { font-size: clamp(48px, 5.7vw, 104px); }
   .hero__words .lead { margin-top: 20px; }
   .hero__video { inset: 0 0 0 auto; width: 54%; }
-  .hero__video::after { background: linear-gradient(rgb(40 8 22 / .75), rgb(40 8 22 / .4) 9%, transparent 20%); }
+  /* The left edge melts into the burgundy, and the top is dimmed behind the menu */
+  .hero__video::after { inset: -1px; background: linear-gradient(90deg, var(--grape) 0%, rgb(74 19 40 / .78) 7%, rgb(74 19 40 / .32) 15%, transparent 25%), linear-gradient(rgb(40 8 22 / .75), rgb(40 8 22 / .4) 9%, transparent 20%); }
   .hero__toggle { top: auto; right: auto; left: 20px; bottom: 20px; }
 }
 
