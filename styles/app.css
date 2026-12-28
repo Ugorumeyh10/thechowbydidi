@@ -87,20 +87,25 @@ picture { display: block; }
 .btn--wa { background: #0d7a45; border-color: #0d7a45; }
 .btn--wa:hover { background: #0a6137; border-color: #0a6137; }
 
-/* Hero: the platter is set down on the pool */
+/* Hero: the table, seen through a serving platter set down on the pool */
 .hero { background: var(--pool); position: relative; overflow: hidden; }
 .hero__in { display: grid; align-items: end; }
 .hero__text { position: relative; z-index: 1; padding-top: clamp(20px, 4vw, 56px); }
 .hero__text .lead { margin-top: 20px; max-width: 26em; }
 .hero__btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.hero__platter { width: min(88vw, 430px); height: auto; margin: 28px -14vw 0 auto; }
+.hero__table { position: relative; width: min(82vw, 400px); margin: 36px auto 48px; }
+.hero__plate { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border: clamp(10px, 1.2vw, 16px) solid #fff; border-radius: 50%; background: #fff; }
+.hero__plate img, .hero__plate video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.hero__plate video { opacity: 0; }
+.hero__plate video.on { opacity: 1; }
+.hero__toggle { position: absolute; left: 4%; bottom: 4%; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--grape); color: #fff; cursor: pointer; }
 @media (min-width: 880px) {
   .hero__in { grid-template-columns: 1.12fr .88fr; min-height: min(760px, calc(100vh - 76px)); }
   .hero__text { align-self: center; padding-bottom: 72px; }
-  .hero__platter { width: min(100%, 520px); margin: 0 0 0 auto; }
+  .hero__table { width: min(100%, 440px, calc((100vh - 140px) * .75)); min-width: 320px; margin: 32px 0 32px auto; align-self: center; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero__platter { animation: setdown .9s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% 80%; }
+  .hero__table { animation: setdown .9s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% 80%; }
   @keyframes setdown { from { transform: translateY(9%) rotate(7deg) scale(1.05); } to { transform: none; } }
 }
 

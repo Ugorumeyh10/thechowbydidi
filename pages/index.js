@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Layout, { waLink } from '../components/Layout'
 import Invite from '../components/Invite'
+import HeroVideo from '../components/HeroVideo'
 import Photo from '../components/Photo'
 import Seo, { SITE } from '../components/Seo'
 import { SERVICES, naira } from '../lib/content'
@@ -30,8 +31,7 @@ export default function Home() {
                 <a href={waLink('Hi Chowby Didi Haus! I found you on your website (Home page) and would like to enquire.')} className="btn btn--ghost btn--auto" target="_blank" rel="noopener">Ask on WhatsApp</a>
               </div>
             </div>
-            <img className="hero__platter" src="/media/platter-l.webp" srcSet="/media/platter-s.webp 560w, /media/platter-l.webp 937w"
-              sizes="(min-width: 880px) 520px, 88vw" width="937" height="1390" fetchPriority="high" alt="Oval platter of watermelon, grapes, kiwi, berries and a coconut half" />
+            <HeroVideo alt="Festive table with whole roast fish, rigatoni and meatballs, oranges, red berries and greenery" />
           </div>
         </section>
 
@@ -56,8 +56,8 @@ export default function Home() {
               <Link href="/gallery" className="link">See more tables in the gallery</Link>
             </div>
             <div className="evening__pics">
-              <Photo src="/media/video7_poster.jpg" alt="Evening table with white lilies, canapés and cocktails under copper heat lamps" sizes="(min-width: 880px) 330px, 45vw" />
-              <Photo src="/media/video3_poster.jpg" alt="Dark table setting with grapefruit, canapés and a small pleated lamp" sizes="(min-width: 880px) 330px, 45vw" />
+              <Photo src="/media/roast_chicken.jpg" alt="Glazed roast chicken with potatoes and citrus on a festive red table" sizes="(min-width: 880px) 330px, 45vw" />
+              <Photo src="/media/rigatoni_meatballs.jpg" alt="Rigatoni and meatballs in tomato sauce with grated cheese and rocket" sizes="(min-width: 880px) 330px, 45vw" />
             </div>
           </div>
         </section>
